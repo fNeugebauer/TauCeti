@@ -56,7 +56,7 @@ theorem CategoricalFibration.rightFibration_of_kanComplex_fiber [KanComplex S]
   intro x y e
   have he := isEquivalence_of_map_of_kanComplex_fiber p h e
     (Edge.isEquivalence_of_kanComplex _)
-  exact ((Edge.isEquivalence_iff_isCartesian_and_map e p).1 he).1
+  exact he.isCartesian p
 
 /-- All coherent lifts of a prescribed diagram along a trivial fibration form a
 weakly contractible Kan complex. -/
