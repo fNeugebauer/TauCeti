@@ -11,6 +11,9 @@ public import TauCeti.AlgebraicTopology.SimplicialSet.Coslice
 public import TauCeti.AlgebraicTopology.SimplicialSet.Join.Pushout
 public import TauCeti.AlgebraicTopology.SimplicialSet.Nerve.Op
 public import TauCeti.AlgebraicTopology.SimplicialSet.TrivialFibration
+public import TauCeti.AlgebraicTopology.SimplicialSet.WeaklyContractible
+import TauCeti.AlgebraicTopology.SimplicialSet.WeakHomotopyEquivalence.Slice
+import TauCeti.AlgebraicTopology.SimplicialSet.WeakHomotopyEquivalence.TrivialFibration
 
 /-!
 # Initial vertices of simplicial sets
@@ -38,8 +41,11 @@ equivalence. Conversely, terminal vertices of `X` are the initial vertices of `X
 (`CategoryTheory.nerve.opIso`), a vertex of the nerve of a category is initial exactly when it is
 an initial object (`CategoryTheory.nerve.isInitialVertex_iff`), and the first vertex of `Δ[n]` is
 initial (`SSet.stdSimplex.isInitialVertex_zero`). Every vertex of a terminal simplicial set, such
-as `Δ[0]`, is initial (`SSet.isInitialVertex_of_isTerminal`). Trivial fibrations preserve and
-reflect initial vertices (`SSet.isInitialVertex_app_iff_of_rlp_monomorphisms`). Cocones under a
+as `Δ[0]`, is initial (`SSet.isInitialVertex_of_isTerminal`). A simplicial set with an initial
+vertex or a terminal vertex is weakly contractible (`SSet.IsInitialVertex.isWeaklyContractible`,
+`SSet.IsTerminalVertex.isWeaklyContractible`). Trivial fibrations preserve and reflect initial
+vertices and terminal vertices (`SSet.isInitialVertex_app_iff_of_rlp_monomorphisms`,
+`SSet.isTerminalVertex_app_iff_of_rlp_monomorphisms`). Cocones under a
 span `Λ[2, 0] ⟶ Y` whose source is an initial vertex are, up to a trivial fibration, pairs of
 cocones under its two targets with a common cone point (`SSet.coslice.rlp_lift_map_horn₂₀`).
 
@@ -193,6 +199,29 @@ theorem isInitialVertex_app_iff_of_rlp_monomorphisms {f : X ⟶ Y}
     rw [yonedaEquiv_comp, Equiv.apply_symm_apply, Equiv.apply_symm_apply] at h₀
     obtain ⟨σ, hσ⟩ := h sq₀.lift h₀
     exact ⟨σ ≫ f, by rw [← sq₀.fac_right, hσ, Category.assoc]⟩
+
+open MorphismProperty in
+/-- Trivial fibrations preserve and reflect terminal vertices. -/
+lemma isTerminalVertex_app_iff_of_rlp_monomorphisms {q : X ⟶ Y}
+    (hq : (monomorphisms SSet.{u}).rlp q) (x : X _⦋0⦌) :
+    Y.IsTerminalVertex (q.app _ x) ↔ X.IsTerminalVertex x := by
+  rw [← isInitialVertex_op_iff, ← isInitialVertex_op_iff,
+    ← isInitialVertex_app_iff_of_rlp_monomorphisms ((rlp_monomorphisms_opFunctor_map_iff q).2 hq)]
+  simp [opFunctor_map]
+
+/-- A simplicial set with an initial vertex is weakly contractible. -/
+lemma IsInitialVertex.isWeaklyContractible {x : X _⦋0⦌} (hx : X.IsInitialVertex x) :
+    IsWeaklyContractible X := by
+  have hπ := (isInitialVertex_iff_rlp_monomorphisms_π x).1 hx
+  rw [yonedaEquiv_symm_zero] at hπ
+  have := isWeakHomotopyEquivalence_of_rlp_monomorphisms hπ
+  exact (isWeaklyContractible_iff_of_isWeakHomotopyEquivalence
+    (coslice.π (const x : Δ[0] ⟶ X))).1 inferInstance
+
+/-- A simplicial set with a terminal vertex is weakly contractible. -/
+lemma IsTerminalVertex.isWeaklyContractible {x : X _⦋0⦌} (hx : X.IsTerminalVertex x) :
+    IsWeaklyContractible X :=
+  (isWeaklyContractible_op_iff X).1 ((isInitialVertex_op_iff x).2 hx).isWeaklyContractible
 
 namespace coslice
 
