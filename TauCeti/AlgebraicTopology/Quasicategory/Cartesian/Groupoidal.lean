@@ -86,8 +86,7 @@ theorem rightFibration_iff_cartesianFibration_and_kanComplex_fiber :
   have hv := (Edge.isEquivalence_of_kanComplex (f.toSubcomplex (fiber q t) hf)).map
     (fiber q t).ι
   have hf' := (Edge.isEquivalence_iff_of_edge_eq (e' := f) rfl).1 hv
-  exact Edge.IsCartesian.of_compStruct
-    ((Edge.isEquivalence_iff_isCartesian_and_map f q).1 hf').1 hg c
+  exact Edge.IsCartesian.of_compStruct (hf'.isCartesian q) hg c
 
 /-- A map of simplicial sets is a left fibration if and only if it is a coCartesian
 fibration with Kan fibres. -/
