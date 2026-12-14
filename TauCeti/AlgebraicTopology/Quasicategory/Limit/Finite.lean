@@ -853,6 +853,18 @@ end TopSimplex
 
 section Characterization
 
+/-- Transport `coslice.IsColimit` across `coslice.map (𝟙 K) F` when the target diagram is only
+propositionally equal to `p ≫ F`. -/
+private lemma isColimit_map_of_eq {K : SSet.{u}} [Quasicategory D] (p : K ⟶ C) (F : C ⟶ D)
+    {q : K ⟶ D} (h : 𝟙 K ≫ p ≫ F = q) {c : (coslice p) _⦋0⦌}
+    (hc : coslice.IsColimit (p ≫ F) ((coslice.map (𝟙 K) F (Category.id_comp _)).app _ c)) :
+    coslice.IsColimit q ((coslice.map (𝟙 K) F h).app _ c) := by
+  have hcomp : coslice.map (𝟙 K) F h = coslice.map (𝟙 K) F (Category.id_comp _) ≫
+      coslice.map (𝟙 K) (𝟙 D) (by simpa using h) := by
+    rw [coslice.map_comp]; exact coslice.map_eq_map (by simp) (by simp) _ _
+  rw [hcomp, comp_app, ConcreteCategory.comp_apply]
+  exact (coslice.isColimit_map_iff_of_isIso (𝟙 K) (𝟙 D) (by simpa using h) _).2 hc
+
 /-- Inner induction step of HTT Proposition 4.4.2.7: assuming preservation for dimension `< d`,
 induct on the number of nondegenerate `d`-simplices to get preservation for dimension `< d + 1`. -/
 private lemma isColimit_map_of_hasDimensionLT_succ [Quasicategory C] [Quasicategory D] (F : C ⟶ D)
@@ -893,17 +905,9 @@ private lemma isColimit_map_of_hasDimensionLT_succ [Quasicategory C] [Quasicateg
           hGA ▸ hcA
         have hFG_L : coslice.IsColimit _ (G.map F).coconeLeft := by
           rw [coslice.ComparisonSpan.map_coconeLeft]
-          have hres := isColimit_map_of_hasDimensionLT_succ F hcolim hpush ihd k B hcardB
-            ((subcomplexWithoutTop x).ι ≫ q) hGB'
-          have hcomp : coslice.map (p := (subcomplexWithoutTop x).ι ≫ q)
-              (q := (subcomplexWithoutTop x).ι ≫ q ≫ F) (𝟙 B) F
-              (by dsimp only [B]; simp [Category.assoc]) =
-              coslice.map (𝟙 B) F (Category.id_comp _) ≫
-                coslice.map (𝟙 B) (𝟙 D) (by dsimp only [B]; simp [Category.assoc]) := by
-            rw [coslice.map_comp]; exact coslice.map_eq_map (by simp) (by simp) _ _
-          rw [hcomp, comp_app, ConcreteCategory.comp_apply]
-          exact (coslice.isColimit_map_iff_of_isIso (𝟙 B) (𝟙 D)
-            (by dsimp only [B]; simp [Category.assoc]) _).2 hres
+          exact isColimit_map_of_eq _ F (by simp [Category.assoc])
+            (isColimit_map_of_hasDimensionLT_succ F hcolim hpush ihd k B hcardB
+              ((subcomplexWithoutTop x).ι ≫ q) hGB')
         have hFG_R : coslice.IsColimit _ (G.map F).coconeRight := by
           rw [coslice.ComparisonSpan.map_coconeRight]
           exact coslice.isColimit_map_stdSimplex F (by simp [Category.assoc]) hGD'
@@ -914,15 +918,8 @@ private lemma isColimit_map_of_hasDimensionLT_succ [Quasicategory C] [Quasicateg
               (coslice.map (𝟙 (∂Δ[d] : SSet.{u})) F (by simp [Category.assoc])).app _
                 (yonedaEquiv (stdSimplex.δ 1 ≫ horn₂₀.ι₀₁ ≫ G.span)) := by
             rw [coslice.ComparisonSpan.map_span, ← yonedaEquiv_comp, Category.assoc, Category.assoc]
-          have hcomp : coslice.map (p := ∂Δ[d].ι ≫ yonedaEquiv.symm x.val ≫ q)
-              (q := ∂Δ[d].ι ≫ yonedaEquiv.symm x.val ≫ q ≫ F) (𝟙 (∂Δ[d] : SSet.{u})) F
-              (by simp [Category.assoc]) =
-              coslice.map (𝟙 (∂Δ[d] : SSet.{u})) F (Category.id_comp _) ≫
-                coslice.map (𝟙 (∂Δ[d] : SSet.{u})) (𝟙 D) (by simp [Category.assoc]) := by
-            rw [coslice.map_comp]; exact coslice.map_eq_map (by simp) (by simp) _ _
-          rw [heq, hcomp, comp_app, ConcreteCategory.comp_apply]
-          exact (coslice.isColimit_map_iff_of_isIso (𝟙 (∂Δ[d] : SSet.{u})) (𝟙 D)
-            (by simp [Category.assoc]) _).2 hres
+          rw [heq]
+          exact isColimit_map_of_eq _ F (by simp [Category.assoc]) hres
         exact G.isColimit_map_of_isPushout F hGB' hGD' hGA' hFG_L hFG_R hFG_A hpush hc
 
 /-- Induction step of HTT Proposition 4.4.2.7: if `C` admits all finite colimits, `F : C ⟶ D`
