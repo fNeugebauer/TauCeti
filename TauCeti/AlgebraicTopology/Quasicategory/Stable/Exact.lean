@@ -89,31 +89,34 @@ end Pointed
 
 namespace IsStable
 
-variable {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory] [C.IsStable] [D.IsStable]
+variable {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory] [C.IsStable]
 
-/-- A functor between stable quasicategories preserves finite limits if and only if it preserves
-zero vertices and pullback squares. -/
-theorem preservesFiniteLimits_iff (F : C ⟶ D) :
+/-- A functor from a stable quasicategory to a pointed quasicategory preserves finite limits if and
+only if it preserves zero vertices and pullback squares. -/
+theorem preservesFiniteLimits_iff (hD : D.HasZeroVertex) (F : C ⟶ D) :
     PreservesFiniteLimits F ↔
       (∀ x : C _⦋0⦌, C.IsZeroVertex x → D.IsZeroVertex (F.app _ x)) ∧
       (∀ σ : Δ[1] ⊗ Δ[1] ⟶ C, IsPullbackSquare σ → IsPullbackSquare (σ ≫ F)) := by
   rw [preservesFiniteLimits_iff_of_exists_isLimit F (fun _ _ p ↦ IsStable.exists_isLimit p)]
-  simp only [isTerminalVertex_iff_isZeroVertex_of_hasZeroVertex IsStable.hasZeroVertex]
+  simp only [isTerminalVertex_iff_isZeroVertex_of_hasZeroVertex IsStable.hasZeroVertex,
+    isTerminalVertex_iff_isZeroVertex_of_hasZeroVertex hD]
 
-/-- A functor between stable quasicategories preserves finite colimits if and only if it preserves
-zero vertices and pushout squares. -/
-theorem preservesFiniteColimits_iff (F : C ⟶ D) :
+/-- A functor from a stable quasicategory to a pointed quasicategory preserves finite colimits if
+and only if it preserves zero vertices and pushout squares. -/
+theorem preservesFiniteColimits_iff (hD : D.HasZeroVertex) (F : C ⟶ D) :
     PreservesFiniteColimits F ↔
       (∀ x : C _⦋0⦌, C.IsZeroVertex x → D.IsZeroVertex (F.app _ x)) ∧
       (∀ σ : Δ[1] ⊗ Δ[1] ⟶ C, IsPushoutSquare σ → IsPushoutSquare (σ ≫ F)) := by
   rw [preservesFiniteColimits_iff_of_exists_isColimit F (fun _ _ p ↦ IsStable.exists_isColimit p)]
-  simp only [isInitialVertex_iff_isZeroVertex_of_hasZeroVertex IsStable.hasZeroVertex]
+  simp only [isInitialVertex_iff_isZeroVertex_of_hasZeroVertex IsStable.hasZeroVertex,
+    isInitialVertex_iff_isZeroVertex_of_hasZeroVertex hD]
 
 /-- **Higher Algebra, Proposition 1.1.4.1 (`stable_exact_iff`):** a functor between stable
 quasicategories preserves finite limits if and only if it preserves finite colimits. -/
-theorem preservesFiniteLimits_iff_preservesFiniteColimits (F : C ⟶ D) :
+theorem preservesFiniteLimits_iff_preservesFiniteColimits [D.IsStable] (F : C ⟶ D) :
     PreservesFiniteLimits F ↔ PreservesFiniteColimits F := by
-  rw [preservesFiniteLimits_iff, preservesFiniteColimits_iff]
+  rw [preservesFiniteLimits_iff IsStable.hasZeroVertex,
+    preservesFiniteColimits_iff IsStable.hasZeroVertex]
   simp only [IsStable.isPullbackSquare_iff_isPushoutSquare]
 
 end IsStable

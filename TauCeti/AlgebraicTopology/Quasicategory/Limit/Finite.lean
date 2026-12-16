@@ -343,7 +343,6 @@ namespace coslice
 noncomputable def idVertex (y : C _⦋0⦌) : (coslice (const y : Δ[0] ⟶ C)) _⦋0⦌ :=
   objEquiv.symm ⟨const y, comp_const _ _⟩
 
-@[simp]
 lemma π_idVertex (y : C _⦋0⦌) : (π (const y : Δ[0] ⟶ C)).app _ (idVertex y) = y := by
   rw [π_app, idVertex, Equiv.apply_symm_apply, comp_const, yonedaEquiv_const]
 
@@ -393,18 +392,14 @@ private lemma horn_edge_comp_coneIso_inv (m : ℕ) :
   let r := asIso (Subcomplex.toRange (join.map (𝟙 (Δ[0] : SSet.{u})) ∂Δ[m + 1].ι))
   rw [← cancel_mono (join.map (𝟙 Δ[0]) ∂Δ[m + 1].ι), ← cancel_mono e.hom]
   have hr : r.inv ≫ join.map (𝟙 Δ[0]) ∂Δ[m + 1].ι =
-      (Subcomplex.range (join.map (𝟙 Δ[0]) ∂Δ[m + 1].ι)).ι := by
-    rw [Iso.inv_comp_eq]
-    exact (Subcomplex.toRange_ι (join.map (𝟙 Δ[0]) ∂Δ[m + 1].ι)).symm
+      (Subcomplex.range (join.map (𝟙 Δ[0]) ∂Δ[m + 1].ι)).ι :=
+    (Iso.inv_comp_eq _).2 (Subcomplex.toRange_ι _).symm
   rw [Category.assoc, Category.assoc, Category.assoc, reassoc_of% hr,
     Subcomplex.isoOfPreimageEq_inv_ι_assoc, Iso.inv_hom_id, Category.comp_id,
     Category.assoc, Category.assoc, ← join.map_comp_assoc, Category.id_comp]
   refine eq_of_stdSimplex_δ_comp ?_ ?_
   · rw [reassoc_of% join.δ_one_comp_stdSimplexIso_inv, join.inl_map_assoc, Category.id_comp]
-    apply yonedaEquiv.injective
-    refine stdSimplex.ext _ _ fun i ↦ ?_
-    fin_cases i
-    apply Fin.ext
+    refine yonedaEquiv.injective (stdSimplex.ext _ _ fun i ↦ ?_); fin_cases i; apply Fin.ext
     have hL : ((yonedaEquiv (stdSimplex.δ 1 ≫
         yonedaEquiv.symm (horn.edge.{u} (m + 2) 0 0 1 (Fin.zero_le _) (by simp)) ≫
         Λ[m + 2, 0].ι)) 0).val = 0 := by
@@ -412,14 +407,10 @@ private lemma horn_edge_comp_coneIso_inv (m : ℕ) :
     have hR : ((yonedaEquiv (join.inl Δ[0] Δ[m + 1] ≫ e.hom)) 0).val = 0 := by
       simp only [e, join.coneIso_hom_eq, ← Category.assoc]
       rw [yonedaEquiv_comp_eqToHom_val (by omega)]
-      exact congrArg Fin.val (join.yonedaEquiv_inl_comp_stdSimplexIso_hom (n := 0) (m := m + 1)
-        (0 : Fin 1))
+      exact congrArg Fin.val (join.yonedaEquiv_inl_comp_stdSimplexIso_hom (n := 0) (m := m + 1) 0)
     exact hL.trans hR.symm
   · rw [reassoc_of% join.δ_zero_comp_stdSimplexIso_inv, join.inr_map_assoc]
-    apply yonedaEquiv.injective
-    refine stdSimplex.ext _ _ fun i ↦ ?_
-    fin_cases i
-    apply Fin.ext
+    refine yonedaEquiv.injective (stdSimplex.ext _ _ fun i ↦ ?_); fin_cases i; apply Fin.ext
     have hL : ((yonedaEquiv (stdSimplex.δ 0 ≫
         yonedaEquiv.symm (horn.edge.{u} (m + 2) 0 0 1 (Fin.zero_le _) (by simp)) ≫
         Λ[m + 2, 0].ι)) 0).val = 1 := by
@@ -433,8 +424,7 @@ private lemma horn_edge_comp_coneIso_inv (m : ℕ) :
         join.inr Δ[0] Δ[m + 1] ≫ e.hom)) 0).val = 1 := by
       simp only [e, join.coneIso_hom_eq, ← Category.assoc]
       rw [yonedaEquiv_comp_eqToHom_val (by omega), hbv', Category.assoc, ← yonedaEquiv_naturality]
-      exact congrArg Fin.val (join.yonedaEquiv_inr_comp_stdSimplexIso_hom (n := 0) (m := m + 1)
-        (0 : Fin (m + 2)))
+      exact congrArg Fin.val (join.yonedaEquiv_inr_comp_stdSimplexIso_hom (n := 0) (m := m + 1) 0)
     exact hL.trans hR.symm
 
 /-- In a quasicategory `C`, the degenerate edge `id_y` is an initial vertex of the coslice
@@ -553,6 +543,37 @@ section Map
 variable {A B D' K X Y : SSet.{u}} {t : A ⟶ B} {l : A ⟶ D'} {r : B ⟶ K} {b : D' ⟶ K}
   {sq : IsPushout t l r b} {p : K ⟶ X} (F : ComparisonSpan sq p) (G : X ⟶ Y)
 
+private lemma isColimit_map_horn₂₀_of_preservesPushoutSquares
+    {q : (Λ[2, 0] : SSet.{u}) ⟶ X} {q' : (Λ[2, 0] : SSet.{u}) ⟶ Y}
+    (hq : 𝟙 _ ≫ q ≫ G = q')
+    (hpush : ∀ σ : Δ[1] ⊗ Δ[1] ⟶ X, IsPushoutSquare σ → IsPushoutSquare (σ ≫ G))
+    {c : (coslice q) _⦋0⦌} (hc : IsColimit q c) :
+    IsColimit q' ((coslice.map (𝟙 _) G hq).app _ c) := by
+  let σ : Δ[1] ⊗ Δ[1] ⟶ X := square.coconeIso.inv ≫ (coslice.objEquiv c).val
+  have hσspan : square.span σ = q := by
+    dsimp only [σ]
+    rw [square.span_def, Iso.hom_inv_id_assoc, (coslice.objEquiv c).property]
+  have hσ : IsPushoutSquare σ := by
+    rw [isPushoutSquare_iff_isColimit hσspan]
+    convert hc
+    apply coslice.objEquiv.injective
+    ext1
+    rw [Equiv.apply_symm_apply]
+    dsimp only [σ]
+    rw [Iso.hom_inv_id_assoc]
+  have hσG_span : square.span (σ ≫ G) = q' := by
+    simp only [← hq, Category.id_comp, ← hσspan, square.span_def, Category.assoc]
+  have hcoc : (coslice.map (𝟙 _) G hq).app _ c =
+      coslice.objEquiv.symm ⟨square.coconeIso.hom ≫ σ ≫ G,
+        (square.span_def (σ ≫ G)).symm.trans hσG_span⟩ := by
+    apply coslice.objEquiv.injective
+    ext1
+    rw [coslice.objEquiv_map_app_coe, Equiv.apply_symm_apply, join.map_id, Category.id_comp]
+    dsimp only [σ]
+    rw [← Category.assoc, Iso.hom_inv_id_assoc]
+  rw [hcoc]
+  exact (isPushoutSquare_iff_isColimit hσG_span).1 (hpush σ hσ)
+
 /-- **Colimit preservation across a pushout of shapes** (HTT Proposition 4.4.2.2). If `G : X ⟶ Y`
 between quasicategories preserves colimit cocones on the three pieces of a pushout `K = B ⨿_A D'`
 (with `A ⟶ D'` a monomorphism) and preserves pushout squares, then `G` preserves colimit cocones
@@ -574,34 +595,8 @@ theorem isColimit_map_of_isPushout [Quasicategory X] [Quasicategory Y] [Mono l]
       ((F.map G).toCoslicePointSpan.app _ ((F.mapCocones G).app _ w)) := by
     rw [← ConcreteCategory.comp_apply, ← comp_app, F.mapCocones_toCoslicePointSpan,
       comp_app, ConcreteCategory.comp_apply]
-    let σ : Δ[1] ⊗ Δ[1] ⟶ X :=
-      square.coconeIso.inv ≫ (coslice.objEquiv (F.toCoslicePointSpan.app _ w)).val
-    have hσspan : square.span σ = F.pointSpan := by
-      dsimp only [σ]
-      rw [square.span_def, Iso.hom_inv_id_assoc,
-        (coslice.objEquiv (F.toCoslicePointSpan.app _ w)).property]
-    have hσ : IsPushoutSquare σ := by
-      rw [isPushoutSquare_iff_isColimit hσspan]
-      convert hpt
-      apply coslice.objEquiv.injective
-      ext1
-      rw [Equiv.apply_symm_apply]
-      dsimp only [σ]
-      rw [Iso.hom_inv_id_assoc]
-    have hσG : IsPushoutSquare (σ ≫ G) := hpush σ hσ
-    have hσG_span : square.span (σ ≫ G) = (F.map G).pointSpan := by
-      simp only [map_pointSpan, ← hσspan, square.span_def, Category.assoc]
-    have hcoc : (coslice.map (𝟙 _) G (by rw [Category.id_comp, map_pointSpan])).app _
-        (F.toCoslicePointSpan.app _ w) =
-        coslice.objEquiv.symm ⟨square.coconeIso.hom ≫ σ ≫ G,
-          (square.span_def (σ ≫ G)).symm.trans hσG_span⟩ := by
-      apply coslice.objEquiv.injective
-      ext1
-      rw [coslice.objEquiv_map_app_coe, Equiv.apply_symm_apply, join.map_id, Category.id_comp]
-      dsimp only [σ]
-      rw [← Category.assoc, Iso.hom_inv_id_assoc]
-    rw [hcoc]
-    exact (isPushoutSquare_iff_isColimit hσG_span).1 hσG
+    exact isColimit_map_horn₂₀_of_preservesPushoutSquares G
+      (by rw [Category.id_comp, map_pointSpan]) hpush hpt
   have hres := ((F.map G).isColimit_toCoslice_iff hGL hGR hGA ((F.mapCocones G).app _ w)).2 hptG
   rwa [← ConcreteCategory.comp_apply, ← comp_app, F.mapCocones_toCoslice, comp_app,
     ConcreteCategory.comp_apply] at hres
@@ -855,7 +850,7 @@ section Characterization
 
 /-- Transport `coslice.IsColimit` across `coslice.map (𝟙 K) F` when the target diagram is only
 propositionally equal to `p ≫ F`. -/
-private lemma isColimit_map_of_eq {K : SSet.{u}} [Quasicategory D] (p : K ⟶ C) (F : C ⟶ D)
+private lemma isColimit_map_of_eq {K : SSet.{u}} (p : K ⟶ C) (F : C ⟶ D)
     {q : K ⟶ D} (h : 𝟙 K ≫ p ≫ F = q) {c : (coslice p) _⦋0⦌}
     (hc : coslice.IsColimit (p ≫ F) ((coslice.map (𝟙 K) F (Category.id_comp _)).app _ c)) :
     coslice.IsColimit q ((coslice.map (𝟙 K) F h).app _ c) := by
@@ -887,8 +882,7 @@ private lemma isColimit_map_of_hasDimensionLT_succ [Quasicategory C] [Quasicateg
       by_cases hempty : IsEmpty (L.nonDegenerate d)
       · have : L.HasDimensionLT d := hasDimensionLT_of_nonDegenerate_isEmpty hempty
         exact ihd L q hc
-      · rw [not_isEmpty_iff] at hempty
-        obtain ⟨x⟩ := hempty
+      · obtain ⟨x⟩ := not_isEmpty_iff.1 hempty
         let B : SSet.{u} := subcomplexWithoutTop x
         have hsq := isPushout_subcomplexWithoutTop x
         have : B.Finite := finite_of_mono (subcomplexWithoutTop x).ι
@@ -899,28 +893,25 @@ private lemma isColimit_map_of_hasDimensionLT_succ [Quasicategory C] [Quasicateg
         obtain ⟨cD, hcD⟩ := hcolim Δ[d] (yonedaEquiv.symm x.val ≫ q)
         obtain ⟨cA, hcA⟩ := hcolim ∂Δ[d] (∂Δ[d].ι ≫ yonedaEquiv.symm x.val ≫ q)
         obtain ⟨G, hGB, hGD, hGA⟩ := coslice.ComparisonSpan.exists_of_isColimit hsq q cB cD hcA
-        have hGB' : coslice.IsColimit _ G.coconeLeft := hGB ▸ hcB
-        have hGD' : coslice.IsColimit _ G.coconeRight := hGD ▸ hcD
-        have hGA' : coslice.IsColimit _ (yonedaEquiv (stdSimplex.δ 1 ≫ horn₂₀.ι₀₁ ≫ G.span)) :=
-          hGA ▸ hcA
         have hFG_L : coslice.IsColimit _ (G.map F).coconeLeft := by
           rw [coslice.ComparisonSpan.map_coconeLeft]
           exact isColimit_map_of_eq _ F (by simp [Category.assoc])
             (isColimit_map_of_hasDimensionLT_succ F hcolim hpush ihd k B hcardB
-              ((subcomplexWithoutTop x).ι ≫ q) hGB')
+              ((subcomplexWithoutTop x).ι ≫ q) (hGB ▸ hcB))
         have hFG_R : coslice.IsColimit _ (G.map F).coconeRight := by
           rw [coslice.ComparisonSpan.map_coconeRight]
-          exact coslice.isColimit_map_stdSimplex F (by simp [Category.assoc]) hGD'
+          exact coslice.isColimit_map_stdSimplex F (by simp [Category.assoc]) (hGD ▸ hcD)
         have hFG_A : coslice.IsColimit _
             (yonedaEquiv (stdSimplex.δ 1 ≫ horn₂₀.ι₀₁ ≫ (G.map F).span)) := by
-          have hres := ihd ∂Δ[d] (∂Δ[d].ι ≫ yonedaEquiv.symm x.val ≫ q) hGA'
-          have heq : yonedaEquiv (stdSimplex.δ 1 ≫ horn₂₀.ι₀₁ ≫ (G.map F).span) =
+          rw [show yonedaEquiv (stdSimplex.δ 1 ≫ horn₂₀.ι₀₁ ≫ (G.map F).span) =
               (coslice.map (𝟙 (∂Δ[d] : SSet.{u})) F (by simp [Category.assoc])).app _
-                (yonedaEquiv (stdSimplex.δ 1 ≫ horn₂₀.ι₀₁ ≫ G.span)) := by
-            rw [coslice.ComparisonSpan.map_span, ← yonedaEquiv_comp, Category.assoc, Category.assoc]
-          rw [heq]
-          exact isColimit_map_of_eq _ F (by simp [Category.assoc]) hres
-        exact G.isColimit_map_of_isPushout F hGB' hGD' hGA' hFG_L hFG_R hFG_A hpush hc
+                (yonedaEquiv (stdSimplex.δ 1 ≫ horn₂₀.ι₀₁ ≫ G.span)) by
+            rw [coslice.ComparisonSpan.map_span, ← yonedaEquiv_comp, Category.assoc,
+              Category.assoc]]
+          exact isColimit_map_of_eq _ F (by simp [Category.assoc])
+            (ihd ∂Δ[d] (∂Δ[d].ι ≫ yonedaEquiv.symm x.val ≫ q) (hGA ▸ hcA))
+        exact G.isColimit_map_of_isPushout F (hGB ▸ hcB) (hGD ▸ hcD) (hGA ▸ hcA)
+          hFG_L hFG_R hFG_A hpush hc
 
 /-- Induction step of HTT Proposition 4.4.2.7: if `C` admits all finite colimits, `F : C ⟶ D`
 preserves initial vertices and pushout squares, then `F` preserves colimit cocones of all finite

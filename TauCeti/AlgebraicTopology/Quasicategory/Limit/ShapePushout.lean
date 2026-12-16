@@ -478,9 +478,58 @@ lemma map_coconeRight :
 lemma map_span :
     (F.map G).span = F.span ≫ coslice.map (𝟙 A) G (by simp [Category.assoc]) := by rfl
 
-@[simp]
 lemma map_pointSpan : (F.map G).pointSpan = F.pointSpan ≫ G := by
   simp only [ComparisonSpan.map, pointSpan, Category.assoc, coslice.map_π]
+
+private lemma mapCocones_left :
+    (F.toLeft ≫ coslice.map (𝟙 Δ[0]) (coslice.map (𝟙 B) G (by simp [Category.assoc])) (by
+      rw [Category.id_comp, ComparisonSpan.map, yonedaEquiv_symm_comp])) ≫
+      (F.map G).restrictLeft =
+    (F.toSpan ≫ coslice.map (𝟙 _) (coslice.map (𝟙 A) G (by simp [Category.assoc])) (by
+      rw [Category.id_comp]; rfl)) ≫ (F.map G).restrictOne := by
+  let gA : coslice (l ≫ b ≫ p) ⟶ coslice (l ≫ b ≫ p ≫ G) :=
+    coslice.map (𝟙 A) G (by simp [Category.assoc])
+  symm
+  trans F.toSpan ≫ F.restrictOne ≫
+      coslice.map (𝟙 Δ[0]) gA
+        (by rw [Category.id_comp, ComparisonSpan.map, Category.assoc, Category.assoc])
+  · rw [Category.assoc F.toSpan, restrictOne, restrictOne]
+    congr 1
+    rw [coslice.map_comp, coslice.map_comp]
+    exact coslice.map_eq_map (by simp) (by simp [gA]) _ _
+  · rw [← Category.assoc F.toSpan, ← F.toLeft_restrictLeft, Category.assoc F.toLeft,
+      Category.assoc F.toLeft, restrictLeft, restrictLeft]
+    congr 1
+    rw [coslice.map_comp]
+    refine Eq.trans ?_ (coslice.map_comp ..).symm
+    refine coslice.map_eq_map (by simp) ?_ _ _
+    rw [coslice.map_comp, coslice.map_comp]
+    exact coslice.map_eq_map (by simp) (by simp) _ _
+
+private lemma mapCocones_right :
+    (F.toRight ≫ coslice.map (𝟙 Δ[0]) (coslice.map (𝟙 D) G (by simp [Category.assoc])) (by
+      rw [Category.id_comp, ComparisonSpan.map, yonedaEquiv_symm_comp])) ≫
+      (F.map G).restrictRight =
+    (F.toSpan ≫ coslice.map (𝟙 _) (coslice.map (𝟙 A) G (by simp [Category.assoc])) (by
+      rw [Category.id_comp]; rfl)) ≫ (F.map G).restrictTwo := by
+  let gA : coslice (l ≫ b ≫ p) ⟶ coslice (l ≫ b ≫ p ≫ G) :=
+    coslice.map (𝟙 A) G (by simp [Category.assoc])
+  symm
+  trans F.toSpan ≫ F.restrictTwo ≫
+      coslice.map (𝟙 Δ[0]) gA
+        (by rw [Category.id_comp, ComparisonSpan.map, Category.assoc, Category.assoc])
+  · rw [Category.assoc F.toSpan, restrictTwo, restrictTwo]
+    congr 1
+    rw [coslice.map_comp, coslice.map_comp]
+    exact coslice.map_eq_map (by simp) (by simp [gA]) _ _
+  · rw [← Category.assoc F.toSpan, ← F.toRight_restrictRight, Category.assoc F.toRight,
+      Category.assoc F.toRight, restrictRight, restrictRight]
+    congr 1
+    rw [coslice.map_comp]
+    refine Eq.trans ?_ (coslice.map_comp ..).symm
+    refine coslice.map_eq_map (by simp) ?_ _ _
+    rw [coslice.map_comp, coslice.map_comp]
+    exact coslice.map_eq_map (by simp) (by simp) _ _
 
 /-- Push compatible cocones of `F` forward along `G` to compatible cocones of `F.map G`. -/
 noncomputable def mapCocones : F.cocones ⟶ (F.map G).cocones :=
@@ -491,42 +540,7 @@ noncomputable def mapCocones : F.cocones ⟶ (F.map G).cocones :=
       rw [Category.id_comp]; rfl))
     (F.toRight ≫ coslice.map (𝟙 Δ[0]) (coslice.map (𝟙 D) G (by simp [Category.assoc])) (by
       rw [Category.id_comp, ComparisonSpan.map, yonedaEquiv_symm_comp]))
-    (by
-      let gA : coslice (l ≫ b ≫ p) ⟶ coslice (l ≫ b ≫ p ≫ G) :=
-        coslice.map (𝟙 A) G (by simp [Category.assoc])
-      trans F.toSpan ≫ F.restrictOne ≫
-          coslice.map (𝟙 Δ[0]) gA
-            (by rw [Category.id_comp, ComparisonSpan.map, Category.assoc, Category.assoc])
-      · rw [Category.assoc F.toSpan, restrictOne, restrictOne]
-        congr 1
-        rw [coslice.map_comp, coslice.map_comp]
-        exact coslice.map_eq_map (by simp) (by simp [gA]) _ _
-      · rw [← Category.assoc F.toSpan, ← F.toLeft_restrictLeft, Category.assoc F.toLeft,
-          Category.assoc F.toLeft, restrictLeft, restrictLeft]
-        congr 1
-        rw [coslice.map_comp]
-        refine Eq.trans ?_ (coslice.map_comp ..).symm
-        refine coslice.map_eq_map (by simp) ?_ _ _
-        rw [coslice.map_comp, coslice.map_comp]
-        exact coslice.map_eq_map (by simp) (by simp) _ _)
-    (by
-      let gA : coslice (l ≫ b ≫ p) ⟶ coslice (l ≫ b ≫ p ≫ G) :=
-        coslice.map (𝟙 A) G (by simp [Category.assoc])
-      trans F.toSpan ≫ F.restrictTwo ≫
-          coslice.map (𝟙 Δ[0]) gA
-            (by rw [Category.id_comp, ComparisonSpan.map, Category.assoc, Category.assoc])
-      · rw [Category.assoc F.toSpan, restrictTwo, restrictTwo]
-        congr 1
-        rw [coslice.map_comp, coslice.map_comp]
-        exact coslice.map_eq_map (by simp) (by simp [gA]) _ _
-      · rw [← Category.assoc F.toSpan, ← F.toRight_restrictRight, Category.assoc F.toRight,
-          Category.assoc F.toRight, restrictRight, restrictRight]
-        congr 1
-        rw [coslice.map_comp]
-        refine Eq.trans ?_ (coslice.map_comp ..).symm
-        refine coslice.map_eq_map (by simp) ?_ _ _
-        rw [coslice.map_comp, coslice.map_comp]
-        exact coslice.map_eq_map (by simp) (by simp) _ _)
+    (F.mapCocones_left G).symm (F.mapCocones_right G).symm
 
 @[reassoc]
 lemma mapCocones_toCoslice :
