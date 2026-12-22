@@ -5,11 +5,13 @@ Authors: The Tau Ceti contributors
 -/
 module
 
+public import Mathlib.CategoryTheory.CodiscreteCategory
 public import Mathlib.CategoryTheory.Endofunctor.Algebra
 public import Mathlib.CategoryTheory.Inserter.Basic
 public import Mathlib.CategoryTheory.IsoCat
 public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Categorical.Basic
 public import Mathlib.CategoryTheory.Monad.Algebra
+public import Mathlib.CategoryTheory.PUnit
 public import TauCeti.CategoryTheory.FiberedCategory.Isofibration.Basic
 
 /-!
@@ -18,12 +20,13 @@ public import TauCeti.CategoryTheory.FiberedCategory.Isofibration.Basic
 This file collects the standard examples of isofibrations: isomorphisms of categories, the
 projections from inserters and from categorical pullbacks, and the forgetful functors from
 categories of algebras and coalgebras. The inclusions of replete full subcategories are treated in
-`TauCeti.CategoryTheory.FiberedCategory.Isofibration.Basic`.
+`TauCeti.CategoryTheory.FiberedCategory.Isofibration.Basic`, and the forgetful functor from groups
+to types (`GrpCat.isIsofibration_forget`) in `TauCeti.Algebra.Category.Grp.Isofibration`.
 
-These examples are collected because isofibrations are the functors along which strict pullbacks of
-categories agree with pseudopullbacks up to equivalence (Joyal–Street).
+These isofibrations are collected because strict pullbacks of categories along an isofibration agree
+with pseudopullbacks up to equivalence (Joyal–Street).
 
-The examples are of two kinds.
+The isofibrations in this file are of two kinds.
 
 * **Isomorphisms of categories.** A full functor that reflects isomorphisms and is surjective on
   objects is an isofibration (`CategoryTheory.Functor.IsIsofibration.of_obj_surjective`). Every
@@ -34,6 +37,10 @@ The examples are of two kinds.
   object `c` of `C` and an isomorphism `F.obj a ≅ G.obj c`, and symmetrically for a given second
   component. In each case these data can be transported along an isomorphism of the underlying
   objects, so the functor forgetting them is an isofibration.
+
+The file also records functors that are not isofibrations: the inclusion of a single object `X` that
+is isomorphic to some other object. An isomorphism from another object to `X` has no lift, because
+its domain is not in the strict image.
 
 ## Main results
 
@@ -47,6 +54,11 @@ The examples are of two kinds.
   `CategoryTheory.Monad.isIsofibration_forget` and
   `CategoryTheory.Comonad.isIsofibration_forget`: the forgetful functors from algebras and
   coalgebras.
+* `CategoryTheory.Functor.not_isIsofibration_fromPUnit_of_iso_of_ne`: the inclusion of one object
+  is not an isofibration if that object is isomorphic to a different one.
+* `CategoryTheory.Functor.not_isIsofibration_fromPUnit_codiscreteMk`: the inclusion of one object
+  into the codiscrete category on a nontrivial type `A` is not an isofibration. For `A = Bool` this
+  category is the groupoid with two uniquely isomorphic objects.
 
 ## References
 
@@ -148,5 +160,23 @@ instance Comonad.isIsofibration_forget (T : Comonad C) : T.forget.IsIsofibration
       Functor.isHomLift_iff_map_eq.mpr rfl⟩
 
 end Algebras
+
+/-! ### Functors that are not isofibrations -/
+
+/-- The inclusion of an object `X` that is isomorphic to a different object `Y` is not an
+isofibration: `Y` is not in the strict image. -/
+theorem Functor.not_isIsofibration_fromPUnit_of_iso_of_ne {D : Type*} [Category* D] {X Y : D}
+    (e : Y ≅ X) (h : Y ≠ X) : ¬ (Functor.fromPUnit X).IsIsofibration := by
+  intro _
+  obtain ⟨_, φ, _⟩ := IsIsofibration.exists_iso_lift (Functor.fromPUnit X) (a := ⟨⟨⟩⟩) rfl e
+  exact h (by simpa using (IsHomLift.domain_eq (Functor.fromPUnit X) e.hom φ.hom).symm)
+
+/-- The inclusion of one object into the codiscrete category on a nontrivial type `A` is not an
+isofibration: any other object is isomorphic to the included one but is not in the strict image.
+For `A = Bool` the codiscrete category is the groupoid with two uniquely isomorphic objects. -/
+theorem Functor.not_isIsofibration_fromPUnit_codiscreteMk {A : Type*} [Nontrivial A] (x : A) :
+    ¬ (Functor.fromPUnit (Codiscrete.mk x)).IsIsofibration := by
+  obtain ⟨y, hy⟩ := exists_ne x
+  exact not_isIsofibration_fromPUnit_of_iso_of_ne (Codiscrete.iso ⟨y⟩ ⟨x⟩) (by simpa using hy)
 
 end CategoryTheory
