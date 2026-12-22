@@ -569,6 +569,36 @@ theorem singularCohomologyMap_fiberTransport_comp_fiberCohomologyTransport
     (fiberCohomologyTransport_comp_singularCohomologyMap_fiberTransport hp R k M n Λ γ),
     IsIso.inv_hom_id]
 
+/-- **Transport in the cohomology of the fibres, tested on a homotopy.** If `H : I × X → E` lies
+over the path `δ` of `B`, then its two ends `f₀` and `f₁`, with values in the fibres over the ends
+of `δ`, satisfy `f₁^* ∘ T_δ = f₀^*`, where `T_δ` is transport along `δ`. -/
+theorem fiberCohomologyTransport_comp_singularCohomologyMap (δ : Path b₀ b₁)
+    {X : _root_.TopCat.{u}} (f₀ : X ⟶ p.fiber b₀) (f₁ : X ⟶ p.fiber b₁) (H : C(unitInterval × X, E))
+    (hH : ∀ s x, p (H (s, x)) = δ s) (h₀ : ∀ x, H (0, x) = f₀ x)
+    (h₁ : ∀ x, H (1, x) = f₁ x) :
+    fiberCohomologyTransport hp R k M n δ ≫
+        _root_.TopCat.singularCohomologyMap f₁ n =
+      _root_.TopCat.singularCohomologyMap f₀ n := by
+  let g := (_root_.TopCat.pathEquiv.symm δ).hom
+  have := isIso_singularCohomologyMap_pullbackFiberι hp R k M n g
+    (_root_.TopCat.pathEquiv.symm δ).hom₀
+  rw [← cancel_epi (_root_.TopCat.singularCohomologyMap
+      (p.pullbackFiberι g (_root_.TopCat.pathEquiv.symm δ).hom₀) n),
+    singularCohomologyMap_pullbackFiberι_comp_fiberCohomologyTransport_assoc,
+    ← _root_.TopCat.singularCohomologyMap_comp, ← _root_.TopCat.singularCohomologyMap_comp]
+  let K : C(unitInterval × X, {x : _root_.TopCat.I × E // g x.1 = p x.2}) :=
+    ⟨fun x ↦ ⟨(_root_.TopCat.I.homeomorph.{u}.symm x.1, H x), by
+      rw [_root_.TopCat.pathEquiv_symm_hom_apply, Homeomorph.apply_symm_apply, hH]⟩, by fun_prop⟩
+  let F : _root_.TopCat.Homotopy
+      (f₀ ≫ p.pullbackFiberι g (_root_.TopCat.pathEquiv.symm δ).hom₀)
+      (f₁ ≫ p.pullbackFiberι g (_root_.TopCat.pathEquiv.symm δ).hom₁) :=
+    { toContinuousMap := K
+      map_zero_left x := Subtype.ext (Eq.trans (Prod.ext (_root_.TopCat.I.ext (by simp [K])) (h₀ x))
+        (TopCat.Hom.coe_pullbackFiberι_apply _ _ _ _).symm)
+      map_one_left x := Subtype.ext (Eq.trans (Prod.ext (_root_.TopCat.I.ext (by simp [K])) (h₁ x))
+        (TopCat.Hom.coe_pullbackFiberι_apply _ _ _ _).symm) }
+  exact (F.congr_singularCohomologyMap _ _ _ n).symm
+
 /-- **Restrictions of a class over a subset are flat along the paths in it.** For a subset `S` of
 `B` and a path `γ` from `b₀` to `b₁` in `S`, transport along `γ` carries the restriction of a class
 of `Hⁿ(p⁻¹(S); M)` to the fibre over `b₀` to its restriction to the fibre over `b₁`. -/

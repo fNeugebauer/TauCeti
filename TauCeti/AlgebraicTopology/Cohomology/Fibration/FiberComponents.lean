@@ -20,7 +20,7 @@ the point `e` (`TauCeti.singularCohomologyZeroEvalHom`). Transport in the local 
 cohomology `b ↦ H⁰(p⁻¹(b); R, M)` along the image of a path `γ` of `E`, followed by evaluation at
 its end point, is evaluation at its starting point
 (`TauCeti.TopCat.fiberCohomologyTransport_comp_singularCohomologyZeroEvalHom`), since the lift `γ`
-joins the two points in the base change of `p` along `p ∘ γ`. So evaluation is a flat section of
+is a homotopy between the inclusions of the two points. So evaluation is a flat section of
 `Hom` from the pullback of this local system to `E` to the constant system `M`: a morphism from the
 pullback to the constant system (`TauCeti.TopCat.serreFiberEvaluation`).
 
@@ -91,34 +91,24 @@ include hp
 /-- **Transport followed by evaluation at the end of a lift is evaluation at its start.** For a
 Serre fibration `p`, a path `δ` in `B` from `b₀` to `b₁` and a lift `γ` of `δ` to `E`, from `e₀` to
 `e₁`, transport in the local system of fibre cohomology along `δ`, followed by evaluation of
-`H⁰(p⁻¹(b₁); R, M)` at `e₁`, is evaluation of `H⁰(p⁻¹(b₀); R, M)` at `e₀`: in the base change of
-`p` along `δ`, the points `(0, e₀)` and `(1, e₁)` are joined by the lift `t ↦ (t, γ t)`. -/
+`H⁰(p⁻¹(b₁); R, M)` at `e₁`, is evaluation of `H⁰(p⁻¹(b₀); R, M)` at `e₀`: the lift `γ` is a
+homotopy over `δ` between the inclusions of the two points
+(`TauCeti.TopCat.fiberCohomologyTransport_comp_singularCohomologyMap`). -/
 theorem fiberCohomologyTransport_comp_singularCohomologyZeroEvalHom {b₀ b₁ : B} (δ : Path b₀ b₁)
     {e₀ e₁ : E} (γ : Path e₀ e₁) (hγ : ∀ t, p (γ t) = δ t) (h₀ : p e₀ = b₀) (h₁ : p e₁ = b₁) :
     fiberCohomologyTransport hp (ModuleCat.of R R) R M 0 δ ≫
         singularCohomologyZeroEvalHom M (⟨e₁, h₁⟩ : p.fiber b₁) =
       singularCohomologyZeroEvalHom M (⟨e₀, h₀⟩ : p.fiber b₀) := by
-  let g := (_root_.TopCat.pathEquiv.symm δ).hom
-  have := isIso_singularCohomologyMap_pullbackFiberι hp (ModuleCat.of R R) R M 0 g
-    (_root_.TopCat.pathEquiv.symm δ).hom₀
-  rw [← cancel_epi (_root_.TopCat.singularCohomologyMap
-      (p.pullbackFiberι g (_root_.TopCat.pathEquiv.symm δ).hom₀) 0),
-    singularCohomologyMap_pullbackFiberι_comp_fiberCohomologyTransport_assoc,
-    singularCohomologyMap_comp_singularCohomologyZeroEvalHom,
-    singularCohomologyMap_comp_singularCohomologyZeroEvalHom]
-  refine (singularCohomologyZeroEvalHom_eq_of_joined M ⟨?_⟩).symm
-  -- The lift `t ↦ (t, γ t)` of `δ` to its base change, reparametrized by `TopCat.I`.
-  refine
-    { toFun s := ⟨(_root_.TopCat.I.homeomorph.{u}.symm s, γ s), by
-        rw [_root_.TopCat.pathEquiv_symm_hom_apply, Homeomorph.apply_symm_apply, hγ]⟩
-      continuous_toFun := by fun_prop
-      source' := ?_
-      target' := ?_ }
-  all_goals
-    refine Subtype.ext ?_
-    rw [TopCat.Hom.coe_pullbackFiberι_apply]
-  · exact Prod.ext (_root_.TopCat.I.ext (by simp)) γ.source
-  · exact Prod.ext (_root_.TopCat.I.ext (by simp)) γ.target
+  -- A point is a map out of a one-point space, and a lift of `δ` is a homotopy of such maps.
+  let X := _root_.TopCat.of PUnit.{u + 1}
+  let f₀ : X ⟶ p.fiber b₀ := _root_.TopCat.ofHom (.const _ ⟨e₀, h₀⟩)
+  let f₁ : X ⟶ p.fiber b₁ := _root_.TopCat.ofHom (.const _ ⟨e₁, h₁⟩)
+  have h := fiberCohomologyTransport_comp_singularCohomologyMap hp (ModuleCat.of R R) R M 0 δ f₀ f₁
+    ⟨fun x ↦ γ x.1, by fun_prop⟩ (fun s _ ↦ hγ s) (fun _ ↦ γ.source) (fun _ ↦ γ.target) =≫
+      singularCohomologyZeroEvalHom M (PUnit.unit : X)
+  rw [Category.assoc, singularCohomologyMap_comp_singularCohomologyZeroEvalHom,
+    singularCohomologyMap_comp_singularCohomologyZeroEvalHom] at h
+  exact h
 
 /-- Evaluation of the zeroth cohomology of a fibre at one of its points does not depend on how the
 fibre and the point are written: along an equation `b = b'` of base points, the transport between
