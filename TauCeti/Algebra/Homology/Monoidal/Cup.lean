@@ -53,6 +53,8 @@ same rule for products of cochains (`TauCeti.CochainComplex.δ_moduleCatHomology
 * `TauCeti.ChainComplex.cupCochain_whiskerLeft_comp`,
   `TauCeti.ChainComplex.cupCochain_whiskerRight_comp` and `TauCeti.ChainComplex.cupCochain_comp`:
   changing the pairing along maps of coefficients.
+* `TauCeti.ChainComplex.cupCochainHom`: the cup product of cochains on the terms of the complexes
+  `ChainComplex.linearYonedaObj`, with its Leibniz rule `TauCeti.ChainComplex.d_cupCochainHom`.
 * `TauCeti.ChainComplex.cupCycles`: the cup product of cocycles.
 * `TauCeti.ChainComplex.cup`: the cup product on cohomology, with
   `TauCeti.ChainComplex.cup_homologyπ` computing it on classes of cocycles and
@@ -162,14 +164,21 @@ variable [Abelian C] [MonoidalCategory C] [MonoidalPreadditive C] {A B E : Chain
 variable (k) in
 /-- The cup product of cochains `TauCeti.ChainComplex.cupCochain`, as a bilinear map of the
 cochain modules of the complexes `Hom(-, -)`. -/
-private def cupCochainHom (p q n : ℕ) (h : p + q = n) :
+def cupCochainHom (p q n : ℕ) (h : p + q = n) :
     (A.linearYonedaObj k M).X p →ₗ[k] (B.linearYonedaObj k N).X q →ₗ[k]
       (E.linearYonedaObj k P).X n :=
   cupCochain k D μ p q n h
 
+-- Not `@[simp]`: `ChainComplex.linearYonedaObj_X` rewrites the types of `φ` and `ψ`.
+/-- The bilinear map `TauCeti.ChainComplex.cupCochainHom` is the cup product of cochains. -/
+lemma cupCochainHom_apply (p q n : ℕ) (h : p + q = n) (φ : (A.linearYonedaObj k M).X p)
+    (ψ : (B.linearYonedaObj k N).X q) :
+    cupCochainHom k D μ p q n h φ ψ = cupCochain k D μ p q n h φ ψ :=
+  (rfl)
+
 /-- The Leibniz rule `TauCeti.ChainComplex.d_comp_cupCochain` in the cochain modules of the
 complexes `Hom(-, -)`, in the form required by `TauCeti.CochainComplex.moduleCatHomologyMap₂`. -/
-private lemma d_cupCochainHom (p q n : ℕ) (h : p + q = n) (φ : (A.linearYonedaObj k M).X p)
+lemma d_cupCochainHom (p q n : ℕ) (h : p + q = n) (φ : (A.linearYonedaObj k M).X p)
     (ψ : (B.linearYonedaObj k N).X q) :
     ((E.linearYonedaObj k P).d n (n + 1)).hom (cupCochainHom k D μ p q n h φ ψ) =
       cupCochainHom k D μ (p + 1) q (n + 1) ((Nat.succ_add p q).trans (congrArg Nat.succ h))
@@ -237,6 +246,13 @@ def cup (p q n : ℕ) (h : p + q = n) :
     (A.linearYonedaObj k M).homology p →ₗ[k] (B.linearYonedaObj k N).homology q →ₗ[k]
       (E.linearYonedaObj k P).homology n :=
   TauCeti.CochainComplex.moduleCatHomologyMap₂ (cupCochainHom k D μ) (d_cupCochainHom D μ) p q n h
+
+/-- The cup product on cohomology is the product induced by the cup product of cochains
+`TauCeti.ChainComplex.cupCochainHom`. -/
+lemma cup_def (p q n : ℕ) (h : p + q = n) :
+    cup k D μ p q n h = TauCeti.CochainComplex.moduleCatHomologyMap₂ (cupCochainHom k D μ)
+      (d_cupCochainHom D μ) p q n h :=
+  (rfl)
 
 /-- **The cup product on classes**: the cup product of the classes of two cocycles is the class of
 their cup product. -/
