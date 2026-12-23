@@ -53,11 +53,10 @@ their Moore-path replacements, where it acts by `TauCeti.MooreReplacement.mapOve
 (`TauCeti.TopCat.serreSpectralSequenceMapOver_comp_serreSpectralSequenceMapOver_incl`, in
 `TauCeti.AlgebraicTopology.Singular.Fibration.MooreReplacement`). This carries
 statements about the replacements to the Serre spectral sequences of `p` and `p''` themselves, on
-singular chains: so the naturality of
-`TauCeti.cubicalSerreSpectralSequenceSecondPageXIsoTwistedHomology` is carried to the identification
-of the whole second page of a Serre fibration
-(`TauCeti.TopCat.serreSpectralSequenceSecondPageXIsoTwistedHomology_hom_naturality`). For the row
-`q = 0` the corresponding statement is
+singular chains. On singular chains, the naturality of the identification of the whole second page
+of a Serre fibration is
+`TauCeti.TopCat.serreSpectralSequenceSecondPageXIsoTwistedHomology_hom_naturality`, and for the row
+`q = 0` it is
 `TauCeti.TopCat.serreSpectralSequenceSecondPageXRowZeroIsoTwistedHomology_hom_naturality`.
 
 ## References

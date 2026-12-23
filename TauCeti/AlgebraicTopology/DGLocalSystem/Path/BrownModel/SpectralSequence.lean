@@ -88,6 +88,8 @@ here.
   degrees.
 * `TauCeti.BrownModel.factors_chainFiltration_fibrationComparisonCochainMap`: it preserves the
   skeletal filtrations.
+* `TauCeti.BrownModel.quasiIso_fibrationComparisonFiltrationMap_app`: it is a quasi-isomorphism on
+  every stage when the stage condition `TauCeti.BrownModel.IsStageBoundary` holds.
 * `TauCeti.BrownModel.isIso_serreSpectralSequenceMap`: when the comparison is a
   quasi-isomorphism on every stage, the induced morphism of spectral sequences is an isomorphism.
 * `TauCeti.isIso_brownModel_serreSpectralSequenceMap`: for Brown's model of a CW complex, the
@@ -437,6 +439,14 @@ private theorem quasiIso_stageCochainMap
       ← cubicalChainModuleDifferential_linearMap, hpush.map_decompose, hΨ.map_decompose,
       add_zero, add_zero, ← hdec, decompose_cubicalChainModuleDifferential]
 
+/-- **The fibration comparison is a quasi-isomorphism on every stage** of the filtrations, as soon
+as the stage condition `TauCeti.BrownModel.IsStageBoundary` holds at every stage. -/
+theorem quasiIso_fibrationComparisonFiltrationMap_app (hstage : ∀ q : ℤ, M.IsStageBoundary C p q)
+    (q : ℤ) : QuasiIso ((M.fibrationComparisonFiltrationMap p hM hm).app q) :=
+  (quasiIso_iff_of_arrow_mk_iso _ _ (Arrow.isoMk _ _
+    (fibrationComparisonFiltrationMap_app_comp M p hM hm q).symm)).2
+      (quasiIso_stageCochainMap M p hM hm hstage q)
+
 /-- **The index spectral sequence is the Serre spectral sequence when the fibration comparison is a
 quasi-isomorphism on every stage.** Let `M` be a Brown model at `b` whose generators of index `n`
 go to chains over the `n`-skeleton of `C`, and `p : E → B` a map. Suppose that, for every `q`,
@@ -449,10 +459,8 @@ theorem isIso_serreSpectralSequenceMap
     (hstage : ∀ q : ℤ, M.IsStageBoundary C p q) :
     IsIso (M.serreSpectralSequenceMap p hM hm) :=
   SpectralSequence.Hom.isIso_of_isIso_hom_f _ fun pq ↦
-    CochainComplex.isIso_spectralSequenceMap_hom_f_of_quasiIso _ (fun q ↦
-      (quasiIso_iff_of_arrow_mk_iso _ _ (Arrow.isoMk _ _
-        (fibrationComparisonFiltrationMap_app_comp M p hM hm q).symm)).2
-        (quasiIso_stageCochainMap M p hM hm hstage q)) 2 le_rfl pq
+    CochainComplex.isIso_spectralSequenceMap_hom_f_of_quasiIso _
+      (M.quasiIso_fibrationComparisonFiltrationMap_app p hM hm hstage) 2 le_rfl pq
 
 end SpectralSequence
 

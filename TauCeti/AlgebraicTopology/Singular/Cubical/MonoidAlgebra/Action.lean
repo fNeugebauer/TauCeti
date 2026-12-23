@@ -296,6 +296,10 @@ def cubicalChainModuleEquiv : cubicalChainModule Y G R ≃ₗ[R] normalizedCubic
   left_inv _ := rfl
   right_inv _ := rfl
 
+/-- The module of cubical chains is projective, as a direct sum of projective modules. -/
+instance projective_cubicalChainModule : Module.Projective R (cubicalChainModule Y G R) :=
+  .of_equiv (cubicalChainModuleEquiv Y G R).symm
+
 /-- The inclusion of the chains of dimension `n` into the module. -/
 def cubicalChainModuleLof (n : ℕ) :
     NormalizedCubicalChain Y R n →ₗ[R] cubicalChainModule Y G R :=
