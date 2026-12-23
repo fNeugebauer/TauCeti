@@ -42,6 +42,9 @@ colimits of shape `J`.
   of spectral sequences is a colimit, so is its cocone of `r'`th pages for every `r ≤ r'`.
 * `CategoryTheory.SpectralSequence.reflectsColimitsOfShape_pageFunctor`: the functor of the initial
   page reflects colimits of shape `J`.
+* `CategoryTheory.SpectralSequence.isColimitCofanMkOfPageX`: when coproducts are exact, a family of
+  morphisms of spectral sequences exhibits its target as a coproduct as soon as it does so on every
+  object of the initial page.
 
 ## References
 
@@ -153,6 +156,19 @@ instance reflectsColimitsOfShape_pageFunctor :
     ReflectsColimitsOfShape J (pageFunctor C c r₀ r₀) where
   reflectsColimit {_} := ⟨fun {s} hs ↦ ⟨isColimitOfPage s fun r hr ↦
     isColimitPageOfLE s r₀ le_rfl hs r hr⟩⟩
+
+/-- **Coproducts of spectral sequences are detected on the objects of the initial page.** When
+coproducts indexed by `ι` are exact, morphisms `φ i : E i ⟶ E'` of spectral sequences exhibit `E'`
+as the coproduct of the `E i` as soon as at every position `pq` of the initial page they exhibit the
+object of `E'` as the coproduct of the objects of the `E i`. -/
+noncomputable def isColimitCofanMkOfPageX {ι : Type*} [HasColimitsOfShape (Discrete ι) C]
+    [HasExactColimitsOfShape (Discrete ι) C] {E : ι → SpectralSequence C c r₀}
+    {E' : SpectralSequence C c r₀} (φ : ∀ i, E i ⟶ E')
+    (h : ∀ pq, IsColimit (Cofan.mk ((E'.page r₀).X pq) fun i ↦ ((φ i).hom r₀ le_rfl).f pq)) :
+    IsColimit (Cofan.mk E' φ) :=
+  isColimitOfReflects (pageFunctor C c r₀ r₀) <| HomologicalComplex.isColimitOfEval _ _ fun pq ↦
+    (isColimitMapCoconeCofanMkEquiv (pageFunctor C c r₀ r₀ ⋙ HomologicalComplex.eval C (c r₀) pq)
+      _ _).symm (h pq)
 
 /-- The identification of the homology of the colimit of the `r`th pages of a diagram of spectral
 sequences with the colimit of the `r'`th pages, for `r + 1 = r'`: both are colimits of the

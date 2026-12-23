@@ -12,12 +12,16 @@ public import TauCeti.Algebra.Homology.ShortComplex.Limit
 # Limits of spectral sequences
 
 Let `C` be an abelian category in which limits of shape `J` exist and are exact, such as products
-in a category of modules. A cone of spectral sequences in `C` is a limit as soon as its cones of
-pages are (`CategoryTheory.SpectralSequence.isLimitOfPage`), and as soon as its cone of initial
-pages is: the homology of a limit page is then the limit of the homologies of the pages, which is
-the limit of the next pages, so every later cone of pages is a limit as well
-(`CategoryTheory.SpectralSequence.isLimitPageOfLE`). So the initial page functor reflects limits
-of shape `J`.
+in a category of modules. Then a diagram `F : J ⥤ SpectralSequence C c r₀` of spectral sequences has
+a limit, computed page by page: the `r`th page of the limit is the limit of the `r`th pages, and,
+since homology commutes with exact limits, the homology of this limit page is the limit of the
+homologies of the pages, which is the limit of the next pages. In particular every page functor
+preserves limits of shape `J`.
+
+Conversely, a cone of spectral sequences is a limit as soon as its cones of pages are
+(`CategoryTheory.SpectralSequence.isLimitOfPage`), and as soon as its cone of initial pages is: the
+later pages are then limits as well (`CategoryTheory.SpectralSequence.isLimitPageOfLE`). So the
+initial page functor reflects limits of shape `J`.
 
 This is how a cohomological spectral sequence of a space is split as a product, for instance the
 cohomological Serre spectral sequence over a base with several path components as the product of
@@ -28,10 +32,17 @@ the pages. It is the exact-limit dual of `TauCeti.Algebra.Homology.SpectralSeque
 
 * `CategoryTheory.SpectralSequence.isLimitOfPage`: a cone of spectral sequences whose cones of
   pages are limits is a limit.
+* `CategoryTheory.SpectralSequence.hasLimitsOfShape`: when limits of shape `J` in `C` exist and are
+  exact, spectral sequences in `C` have limits of shape `J`, computed page by page.
+* `CategoryTheory.SpectralSequence.preservesLimitsOfShape_pageFunctor`: every page functor preserves
+  them.
 * `CategoryTheory.SpectralSequence.isLimitPageOfLE`: if the cone of `r`th pages of a cone of
   spectral sequences is a limit, so is its cone of `r'`th pages for every `r ≤ r'`.
 * `CategoryTheory.SpectralSequence.reflectsLimitsOfShape_pageFunctor`: the functor of the initial
   page reflects limits of shape `J`.
+* `CategoryTheory.SpectralSequence.isLimitFanMkOfPageX`: when products are exact, a family of
+  morphisms of spectral sequences exhibits its source as a product as soon as it does so on every
+  object of the initial page.
 -/
 
 public section
@@ -129,6 +140,85 @@ instance reflectsLimitsOfShape_pageFunctor :
     ReflectsLimitsOfShape J (pageFunctor C c r₀ r₀) where
   reflectsLimit {_} := ⟨fun {s} hs ↦ ⟨isLimitOfPage s fun r hr ↦
     isLimitPageOfLE s r₀ le_rfl hs r hr⟩⟩
+
+/-- **Products of spectral sequences are detected on the objects of the initial page.** When
+products indexed by `ι` are exact, morphisms `φ i : E' ⟶ E i` of spectral sequences exhibit `E'` as
+the product of the `E i` as soon as at every position `pq` of the initial page they exhibit the
+object of `E'` as the product of the objects of the `E i`. This is the dual of
+`CategoryTheory.SpectralSequence.isColimitCofanMkOfPageX`. -/
+noncomputable def isLimitFanMkOfPageX {ι : Type*} [HasLimitsOfShape (Discrete ι) C]
+    [HasExactLimitsOfShape (Discrete ι) C] {E : ι → SpectralSequence C c r₀}
+    {E' : SpectralSequence C c r₀} (φ : ∀ i, E' ⟶ E i)
+    (h : ∀ pq, IsLimit (Fan.mk ((E'.page r₀).X pq) fun i ↦ ((φ i).hom r₀ le_rfl).f pq)) :
+    IsLimit (Fan.mk E' φ) :=
+  isLimitOfReflects (pageFunctor C c r₀ r₀) <| HomologicalComplex.isLimitOfEval _ _ fun pq ↦
+    (isLimitMapConeFanMkEquiv (pageFunctor C c r₀ r₀ ⋙ HomologicalComplex.eval C (c r₀) pq)
+      _ _).symm (h pq)
+
+/-- The identification of the homology of the limit of the `r`th pages of a diagram of spectral
+sequences with the limit of the `r'`th pages, for `r + 1 = r'`: both are limits of the pointwise
+homology of the `r`th pages, since homology commutes with exact limits. -/
+private noncomputable def limitPageHomologyIso (F : J ⥤ SpectralSequence C c r₀) (r r' : ℤ)
+    (pq : κ) (hrr' : r + 1 = r') (hr : r₀ ≤ r) :
+    (limit (F ⋙ pageFunctor C c r₀ r)).homology pq ≅
+      (limit (F ⋙ pageFunctor C c r₀ r' (by lia))).X pq :=
+  IsLimit.conePointsIsoOfNatIso
+    (isLimitOfPreserves (HomologicalComplex.homologyFunctor C (c r) pq)
+      (limit.isLimit (F ⋙ pageFunctor C c r₀ r hr)))
+    (isLimitOfPreserves (HomologicalComplex.eval C (c r') pq)
+      (limit.isLimit (F ⋙ pageFunctor C c r₀ r' (by lia))))
+    (Functor.isoWhiskerLeft F (pageHomologyNatIso C c r₀ r r' pq hrr' hr))
+
+/-- The legs of the limit of the `r`th pages and of the `r'`th pages are compatible with
+`limitPageHomologyIso` and the identifications for the `F.obj j`. The statement is that of
+`IsLimit.conePointsIsoOfNatIso_hom_comp` with the components of `pageHomologyNatIso` and the legs of
+the evaluated limit cones unfolded. -/
+private lemma limitPageHomologyIso_hom_comp_π (F : J ⥤ SpectralSequence C c r₀)
+    (r r' : ℤ) (pq : κ) (hrr' : r + 1 = r') (hr : r₀ ≤ r) (j : J) :
+    (limitPageHomologyIso F r r' pq hrr' hr).hom ≫
+        (limit.π (F ⋙ pageFunctor C c r₀ r' (by lia)) j).f pq =
+      HomologicalComplex.homologyMap (limit.π (F ⋙ pageFunctor C c r₀ r) j) pq ≫
+        ((F.obj j).iso r r' pq).hom :=
+  IsLimit.conePointsIsoOfNatIso_hom_comp
+    (isLimitOfPreserves (HomologicalComplex.homologyFunctor C (c r) pq)
+      (limit.isLimit (F ⋙ pageFunctor C c r₀ r hr)))
+    (isLimitOfPreserves (HomologicalComplex.eval C (c r') pq)
+      (limit.isLimit (F ⋙ pageFunctor C c r₀ r' (by lia))))
+    (Functor.isoWhiskerLeft F (pageHomologyNatIso C c r₀ r r' pq hrr' hr)) j
+
+variable (F) in
+/-- The pagewise limit of a diagram `F` of spectral sequences, when limits of shape `J` are exact:
+its `r`th page is the limit of the `r`th pages of the spectral sequences `F.obj j`, and its legs are
+the limit projections of pages. -/
+private noncomputable def limitCone : Cone F where
+  pt :=
+    { page r hr := limit (F ⋙ pageFunctor C c r₀ r hr)
+      iso r r' pq hrr' hr := limitPageHomologyIso F r r' pq hrr' hr }
+  π :=
+    { app j :=
+        { hom r hr := limit.π (F ⋙ pageFunctor C c r₀ r hr) j
+          comm r r' pq hrr' hr := (limitPageHomologyIso_hom_comp_π F r r' pq hrr' hr j).symm }
+      naturality j j' f := by
+        ext r hr : 1
+        simp only [Functor.const_obj_obj, Functor.const_obj_map, comp_hom, Category.id_comp]
+        exact (limit.w (F ⋙ pageFunctor C c r₀ r hr) f).symm }
+
+variable (F) in
+/-- The pagewise limit cone of a diagram of spectral sequences is a limit cone. -/
+private noncomputable def isLimitLimitCone : IsLimit (limitCone F) :=
+  isLimitOfPage _ fun r hr ↦ limit.isLimit (F ⋙ pageFunctor C c r₀ r hr)
+
+/-- When limits of shape `J` in `C` exist and are exact, so do limits of shape `J` of spectral
+sequences in `C`. -/
+instance hasLimitsOfShape : HasLimitsOfShape J (SpectralSequence C c r₀) where
+  has_limit F := ⟨⟨⟨limitCone F, isLimitLimitCone F⟩⟩⟩
+
+/-- When limits of shape `J` are exact, every page of a limit of spectral sequences is the limit of
+the pages. -/
+instance preservesLimitsOfShape_pageFunctor (r : ℤ) (hr : r₀ ≤ r) :
+    PreservesLimitsOfShape J (pageFunctor C c r₀ r hr) where
+  preservesLimit {F} := preservesLimit_of_preserves_limit_cone
+    (isLimitLimitCone F) (limit.isLimit (F ⋙ pageFunctor C c r₀ r hr))
 
 end Exact
 

@@ -18,7 +18,9 @@ nor a separation assumption is required.
 
 The absolute construction is an instance. In particular, disjoint unions of spaces
 with CW structures again carry CW structures. This allows componentwise constructions
-of CW models to be assembled without a connectedness hypothesis.
+of CW models to be assembled without a connectedness hypothesis. The skeleta of a disjoint union are
+the disjoint unions of the skeleta of the summands
+(`Topology.CWComplex.mk_mem_skeletonLT_sigmaUniv_iff`).
 
 ## References
 
@@ -254,6 +256,26 @@ theorem closedCell_sigmaUniv (n : ℕ) (i : ι) (j : cell (univ : Set (X i)) n) 
 theorem cellFrontier_sigmaUniv (n : ℕ) (i : ι) (j : cell (univ : Set (X i)) n) :
     cellFrontier n ((sigmaUnivCellEquiv n).symm ⟨i, j⟩) = Sigma.mk i '' cellFrontier n j :=
   cellFrontier_sigma (fun i ↦ (univ : Set (X i))) n i j
+
+/-- **The skeleta of a disjoint union** are the disjoint unions of the skeleta of the summands: a
+point `x` of the summand of `i` lies in `skeletonLT n` of the disjoint union exactly when it lies in
+`skeletonLT n` of the summand. -/
+@[simp]
+theorem mk_mem_skeletonLT_sigmaUniv_iff [∀ i, T2Space (X i)] (n : ℕ∞) (i : ι) (x : X i) :
+    (⟨i, x⟩ : Σ i, X i) ∈ skeletonLT (univ : Set (Σ i, X i)) n ↔
+      x ∈ skeletonLT (univ : Set (X i)) n := by
+  rw [CWComplex.mem_skeletonLT_iff, CWComplex.mem_skeletonLT_iff]
+  constructor
+  · rintro ⟨m, hm, j, hj⟩
+    obtain ⟨⟨i', j⟩, rfl⟩ := (sigmaUnivCellEquiv m).symm.surjective j
+    rw [openCell_sigmaUniv] at hj
+    obtain ⟨y, hy, h⟩ := hj
+    obtain ⟨rfl, h⟩ := Sigma.mk.inj_iff.1 h
+    exact ⟨m, hm, j, eq_of_heq h ▸ hy⟩
+  · rintro ⟨m, hm, j, hj⟩
+    refine ⟨m, hm, (sigmaUnivCellEquiv m).symm ⟨i, j⟩, ?_⟩
+    rw [openCell_sigmaUniv]
+    exact mem_image_of_mem _ hj
 
 end
 

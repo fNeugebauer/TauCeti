@@ -6,6 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 public import Mathlib.Topology.Homeomorph.Lemmas
+public import Mathlib.Topology.LocalAtTarget
 
 /-!
 # Homeomorphisms of dependent sums
@@ -22,7 +23,9 @@ Mathlib's `Homeomorph.sigmaProdDistrib` identifies the product with the disjoint
 products `X i × B`. Open embeddings of the summands `Y i` with pairwise disjoint ranges assemble
 into an open embedding of `Σ i, Y i` (`isOpenEmbedding_sigma`); in particular, open embeddings of
 the products `X i × B` assemble into an open embedding of `(Σ i, X i) × B`
-(`isOpenEmbedding_sigma_prod`).
+(`isOpenEmbedding_sigma_prod`). If maps `g i : X i → Z` assemble into a homeomorphism
+`Σ i, X i → Z`, then so do their restrictions to a subset of `Z` and to its preimages in the `X i`
+(`IsHomeomorph.sigma_restrict`).
 
 ## Main definitions
 
@@ -155,3 +158,22 @@ theorem isOpenEmbedding_sigma_prod {B Z : Type*} [TopologicalSpace B] [Topologic
     (hd : Pairwise (Disjoint on fun i ↦ range (τ i))) :
     IsOpenEmbedding fun p : (Σ i, X i) × B ↦ τ p.1.1 (p.1.2, p.2) :=
   (isOpenEmbedding_sigma h hd).comp Homeomorph.sigmaProdDistrib.isOpenEmbedding
+
+/-- **A decomposition of a space as a disjoint union restricts to subspaces.** If the maps
+`g i : X i → Z` assemble into a homeomorphism `Σ i, X i → Z` and `W i` is the preimage of `s ⊆ Z`
+under `g i`, then the restrictions `W i → s` of the `g i` assemble into a homeomorphism
+`Σ i, W i → s`. -/
+theorem IsHomeomorph.sigma_restrict {Z : Type*} [TopologicalSpace Z] {g : ∀ i, X i → Z}
+    (hg : IsHomeomorph fun x : Σ i, X i ↦ g x.1 x.2) {W : ∀ i, Set (X i)} {s : Set Z}
+    (hW : ∀ i, MapsTo (g i) (W i) s) (hWs : ∀ i, g i ⁻¹' s ⊆ W i) :
+    IsHomeomorph fun x : Σ i, W i ↦ (hW x.1).restrict (g x.1) (W x.1) s x.2 := by
+  obtain rfl : W = fun i ↦ g i ⁻¹' s := funext fun i ↦ Subset.antisymm (hW i) (hWs i)
+  refine ⟨continuous_sigma fun i ↦ ?_, isOpenMap_sigma.2 fun i ↦ ?_, ?_, fun y ↦ ?_⟩
+  · exact (hg.continuous.comp continuous_sigmaMk).restrictPreimage
+  · exact IsOpenMap.restrictPreimage (hg.isOpenMap.comp isOpenMap_sigmaMk) s
+  · rintro ⟨i, x⟩ ⟨j, y⟩ h
+    obtain ⟨rfl, h⟩ := Sigma.mk.inj_iff.1 (hg.injective (congrArg Subtype.val h) :
+      (⟨i, x.val⟩ : Σ i, X i) = ⟨j, y.val⟩)
+    exact Sigma.ext rfl (heq_of_eq (Subtype.ext (eq_of_heq h)))
+  · obtain ⟨⟨i, x⟩, hx⟩ := hg.surjective y
+    exact ⟨⟨i, x, (congrArg (· ∈ s) hx).mpr y.property⟩, Subtype.ext hx⟩

@@ -60,6 +60,7 @@ approximation of `X` is homotopy equivalent to this one compatibly with the maps
 
 ## Main results
 
+* `TauCeti.instCWComplexUnivCWApproximationOut`: the summand of each path component is a CW complex.
 * `TauCeti.instCWComplexUnivSigmaCWApproximation`, `TauCeti.cwType_sigmaCWApproximation`: the
   approximation is a CW complex, and so has CW type.
 * `TauCeti.isWeakHomotopyEquivalence_sigmaCWApproximationMap`: **CW approximation** of an
@@ -132,10 +133,22 @@ lemma zerothHomotopyMk_sigmaCWApproximationMap (p : sigmaCWApproximation X) :
   rw [sigmaCWApproximationMap_mk, ← ZerothHomotopy.sound h.somePath]
   exact Quotient.out_eq c
 
+/-- The summand `TauCeti.cwApproximation X x_c` of `TauCeti.sigmaCWApproximation X` is Hausdorff.
+This is `TauCeti.instT2SpaceCWApproximation` for the point `x_c = Quotient.out c`. Instance search
+finds this at a given `c`, but not for the family over all `c`, which disjoint unions need. -/
+instance instT2SpaceCWApproximationOut (c : ZerothHomotopy X) :
+    T2Space (cwApproximation X (Quotient.out c)) :=
+  instT2SpaceCWApproximation X (Quotient.out c)
+
+/-- **The CW structure of the summand** `TauCeti.cwApproximation X x_c` of
+`TauCeti.sigmaCWApproximation X`: the classical CW structure on the whole space given by
+`TauCeti.cwApproximationCWComplex X x_c`. -/
+instance instCWComplexUnivCWApproximationOut (c : ZerothHomotopy X) :
+    Topology.CWComplex (Set.univ : Set (cwApproximation X (Quotient.out c))) :=
+  (cwApproximationCWComplex X (Quotient.out c)).toCWComplex
+
 /-- `TauCeti.sigmaCWApproximation X` is Hausdorff. -/
 instance instT2SpaceSigmaCWApproximation : T2Space (sigmaCWApproximation X) :=
-  -- Instance search does not find the summand instances through `Quotient.out c` on its own.
-  have (c : ZerothHomotopy X) : T2Space (cwApproximation X (Quotient.out c)) := inferInstance
   inferInstanceAs (T2Space (Σ c : ZerothHomotopy X, cwApproximation X (Quotient.out c)))
 
 /-- **The CW structure of the CW approximation** of an arbitrary space: the disjoint union of the
@@ -143,9 +156,6 @@ CW structures of the summands `TauCeti.cwApproximation X x_c` (`Topology.CWCompl
 `n`-cells are the `n`-cells of the summands. -/
 instance instCWComplexUnivSigmaCWApproximation :
     Topology.CWComplex (Set.univ : Set (sigmaCWApproximation X)) :=
-  letI (c : ZerothHomotopy X) :
-      Topology.CWComplex (Set.univ : Set (cwApproximation X (Quotient.out c))) :=
-    (cwApproximationCWComplex X (Quotient.out c)).toCWComplex
   Topology.CWComplex.sigmaUniv (X := fun c : ZerothHomotopy X ↦ cwApproximation X (Quotient.out c))
 
 /-- **The CW approximation of an arbitrary space has CW type**: a disjoint union of CW complexes is

@@ -12,6 +12,7 @@ public import Mathlib.Topology.Homotopy.TopCat.Basic
 public import Mathlib.Topology.Connected.PathConnected
 public import Mathlib.Topology.Path
 public import TauCeti.Topology.Category.TopCat.Fiber
+public import TauCeti.Topology.Homeomorph.Sigma
 
 /-!
 # Pullbacks in `TopCat`
@@ -46,6 +47,9 @@ sequence of spaces `F` with base points `b n` carried to each other by its maps,
 base changes over the path components of the base points form a sequence as well
 (`CategoryTheory.Limits.Cocone.pullbackPathComponentFunctor`), with the cocone of their projections
 to `E` (`CategoryTheory.Limits.Cocone.pullbackPathComponent`).
+
+A decomposition of the parameter space of a base change as a disjoint union decomposes the base
+change as a disjoint union (`CategoryTheory.CommSq.isHomeomorph_sigma_pullbackMapOfCompEq`).
 -/
 
 public section
@@ -344,6 +348,26 @@ lemma pullbackMapOfCompEq_comp_pullbackMapOfCompEq {E'' B'' K'' : TopCat.{u}} {f
       (sq.horiz_comp sq').pullbackMapOfCompEq (φ ≫ φ')
         (by rw [Category.assoc, hφ', reassoc_of% hφ]) :=
   (rfl)
+
+/-- **Base change along a disjoint union.** Let `(f, g)` be a map of fibrations from `p` to `p'`
+with `f` a homeomorphism and `g` injective, for instance the identity of `p`. If the maps
+`φ i : Kᵢ ⟶ K'` exhibit the parameter space `K'` as the disjoint union of the `Kᵢ`, then the maps
+`(k, e) ↦ (φ i k, f e)` exhibit the base change of `p'` along `h' : K' ⟶ B'` as the disjoint union
+of the base changes of `p` along the maps `h i : Kᵢ ⟶ B`. -/
+lemma isHomeomorph_sigma_pullbackMapOfCompEq {ι : Type*} {K : ι → TopCat.{u}}
+    (sq : CommSq f p p' g) (hf : IsHomeomorph f) (hg : Function.Injective g) {h : ∀ i, K i ⟶ B}
+    {h' : K' ⟶ B'} (φ : ∀ i, K i ⟶ K') (hφ : ∀ i, φ i ≫ h' = h i ≫ g)
+    (hK : IsHomeomorph fun x : Σ i, K i ↦ φ x.1 x.2) :
+    IsHomeomorph fun x : Σ i, {x : K i × E // h i x.1 = p x.2} ↦
+      sq.pullbackMapOfCompEq (φ x.1) (hφ x.1) x.2 := by
+  have hE : IsHomeomorph fun x : Σ i, K i × E ↦ (φ x.1 x.2.1, f x.2.2) :=
+    (hK.prodMap hf).comp Homeomorph.sigmaProdDistrib.symm.isHomeomorph
+  have e (i : ι) (k : K i) : h' (φ i k) = g (h i k) := ConcreteCategory.congr_hom (hφ i) k
+  have e' (y : E) : p' (f y) = g (p y) := ConcreteCategory.congr_hom sq.w y
+  exact hE.sigma_restrict (g := fun i (x : K i × E) ↦ (φ i x.1, f x.2))
+    (W := fun i ↦ {x : K i × E | h i x.1 = p x.2}) (s := {x : K' × E' | h' x.1 = p' x.2})
+    (fun i x hx ↦ (e i x.1).trans ((congrArg g hx).trans (e' x.2).symm))
+    fun i x hx ↦ hg ((e i x.1).symm.trans (Eq.trans hx (e' x.2)))
 
 /-- On fibres, the map of base changes induced by a map of fibrations is the map of fibres: the
 inclusion of the fibre over `b` at `k`, followed by the map of base changes, is the map of fibres

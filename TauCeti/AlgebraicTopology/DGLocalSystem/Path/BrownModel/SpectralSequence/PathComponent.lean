@@ -77,17 +77,18 @@ variable {E B : Type} [TopologicalSpace E] [TopologicalSpace B] [T2Space B]
   [CWComplex (univ : Set B)] (R : Type) [CommRing R] (β : PathComponentBasepoints B)
   {p : C(E, B)}
 
+variable (p) in
 /-- The second page of the Serre spectral sequence of `p` over a CW base is the coproduct of its
 second pages over the path components. -/
-private def isColimitCofanSecondPagePathComponent (hp : serreFibrations (_root_.TopCat.ofHom p))
-    (pq : ℤ × ℤ) :
+private def isColimitCofanSecondPagePathComponent (pq : ℤ × ℤ) :
     IsColimit (Cofan.mk
       (((serreSpectralSequence (univ : Set B) (_root_.TopCat.ofHom p) R).page 3).X pq)
       fun c ↦ ((serreSpectralSequenceSubcomplexMap R (_root_.TopCat.ofHom p)
         (CWComplex.pathComponentInSubcomplex univ (β.point c))).hom 3 (by lia)).f pq) :=
   isColimitMapCoconeCofanMkEquiv (SpectralSequence.pageFunctor _ _ 2 3 (by lia) ⋙
       HomologicalComplex.eval _ _ pq) _ _
-    (isColimitOfPreserves _ (isColimitCofanSerreSpectralSequencePathComponent R β hp))
+    (isColimitOfPreserves _
+      (isColimitCofanSerreSpectralSequencePathComponent R (_root_.TopCat.ofHom p) β))
 
 /-- **The second page of the Serre spectral sequence over a CW base, path component by path
 component.** Let `p : E → B` be a Serre fibration over a CW complex that is all of `B`, and `β c`
@@ -104,7 +105,7 @@ def serreSpectralSequenceSecondPageXIsoSigmaTwistedHomology
         TopPair.twistedHomology
           (complexBasePair (CWComplex.pathComponentInSubcomplex univ (β.point c) : Set B))
           (serreFiberLocalSystemOn (B := _root_.TopCat.of B) _ R hp q) n :=
-  (isColimitCofanSecondPagePathComponent R β hp pq).coconePointUniqueUpToIso
+  (isColimitCofanSecondPagePathComponent R β p pq).coconePointUniqueUpToIso
       (coproductIsCoproduct _) ≪≫
     Sigma.mapIso fun c ↦ serreSpectralSequenceSecondPageXIsoTwistedHomology R
       (fun n (j : cell (CWComplex.pathComponentInSubcomplex univ (β.point c) : Set B) n) ↦
