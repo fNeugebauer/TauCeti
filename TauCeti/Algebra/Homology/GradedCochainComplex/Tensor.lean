@@ -5,7 +5,6 @@ Authors: The Tau Ceti contributors
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 public import TauCeti.Algebra.Homology.GradedCochainComplex
 public import TauCeti.Algebra.Homology.ModuleCat.Tensor
 

@@ -15,6 +15,7 @@ public import Mathlib.RingTheory.Flat.Basic
 import all TauCeti.Algebra.Homology.DG.Twisted.RowFinite.Coefficients
 import Mathlib.Algebra.Category.ModuleCat.EpiMono
 import Mathlib.Algebra.DirectSum.Finsupp
+import TauCeti.Algebra.DirectSum.Component
 import TauCeti.Algebra.Homology.Subobject
 import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 
@@ -282,24 +283,24 @@ theorem exists_comp_subtype_rowFiniteIndexGrading_eq_id (p n : ℤ) :
     ∃ r : (P →₀ M) →ₗ[R] rowFiniteIndexGrading ℳ ind p n,
       r ∘ₗ (rowFiniteIndexGrading ℳ ind p n).subtype = LinearMap.id := by
   classical
-  refine ⟨((rowFiniteTotalGrading ℳ ind n).subtype ∘ₗ
-      DirectSum.component R ℤ (fun i ↦ rowFiniteTotalGrading ℳ ind i) n ∘ₗ
-        (DirectSum.decomposeLinearEquiv (rowFiniteTotalGrading ℳ ind)).toLinearMap ∘ₗ
-          (Finsupp.supported M R {x | ind x ≤ p}).subtype ∘ₗ
-            Finsupp.restrictDom M R {x | ind x ≤ p}).codRestrict _ fun f ↦
-      Submodule.mem_inf.2 ⟨decompose_mem_rowFiniteIndexFiltration ℳ ind (by
-        rw [rowFiniteIndexFiltration_eq_supported]
-        exact (Finsupp.restrictDom M R {x | ind x ≤ p} f).property) n, SetLike.coe_mem _⟩,
+  refine ⟨(homogeneousComponent (rowFiniteTotalGrading ℳ ind) n ∘ₗ
+      (Finsupp.supported M R {x | ind x ≤ p}).subtype ∘ₗ
+        Finsupp.restrictDom M R {x | ind x ≤ p}).codRestrict _ fun f ↦
+      Submodule.mem_inf.2 ⟨by
+        rw [LinearMap.comp_apply, homogeneousComponent_apply]
+        exact decompose_mem_rowFiniteIndexFiltration ℳ ind (by
+          rw [rowFiniteIndexFiltration_eq_supported]
+          exact (Finsupp.restrictDom M R {x | ind x ≤ p} f).property) n,
+        homogeneousComponent_mem _ _ _⟩,
     LinearMap.ext fun f ↦ Subtype.ext ?_⟩
   have hf := rowFiniteIndexGrading_le_rowFiniteIndexFiltration p n f.property
   rw [rowFiniteIndexFiltration_eq_supported] at hf
   have hr : ((Finsupp.restrictDom M R {x | ind x ≤ p} (f : P →₀ M) : _) : P →₀ M) = f :=
     congrArg Subtype.val (LinearMap.congr_fun (Finsupp.restrictDom_comp_subtype (M := M)
       (R := R) {x | ind x ≤ p}) ⟨f, hf⟩)
-  refine (congrArg (fun z ↦ (DirectSum.decompose (rowFiniteTotalGrading ℳ ind) z n :
-    P →₀ M)) hr).trans ?_
-  exact DirectSum.decompose_of_mem_same _
-    (rowFiniteIndexGrading_le_rowFiniteTotalGrading p n f.property)
+  exact (congrArg (homogeneousComponent (rowFiniteTotalGrading ℳ ind) n) hr).trans
+    (homogeneousComponent_apply_of_mem _
+      (rowFiniteIndexGrading_le_rowFiniteTotalGrading p n f.property))
 
 end HomogeneousStage
 

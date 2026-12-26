@@ -335,6 +335,11 @@ noncomputable abbrev toCochainComplex (M : DGRightModuleCat.{uR, uA, uM} h) :
 noncomputable def toCochainMap (φ : M ⟶ N) : M.toCochainComplex ⟶ N.toCochainComplex :=
   gradedCochainComplexHom (φ.toLinearMap.restrictScalars R) φ.isHomogeneous fun _ x ↦ φ.map_d x
 
+/-- The underlying chain map is induced by the homogeneous linear map of graded modules. -/
+theorem toCochainMap_eq_gradedCochainComplexHom (φ : M ⟶ N) :
+    toCochainMap φ = gradedCochainComplexHom (φ.toLinearMap.restrictScalars R)
+      φ.isHomogeneous (fun _ x ↦ φ.map_d x) := (rfl)
+
 /-- The chain map of a morphism `φ` acts by `φ` on the homogeneous pieces. -/
 @[simp]
 theorem toCochainMap_f_apply (φ : M ⟶ N) (p : ℤ) (x : M.toCochainComplex.X p) :
