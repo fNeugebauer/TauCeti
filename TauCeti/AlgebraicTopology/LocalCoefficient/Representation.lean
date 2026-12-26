@@ -400,14 +400,14 @@ theorem isoConstantOfIsTrivial_constantFunctor_hom (M : ModuleCat.{w} R) :
     (isoConstantOfIsTrivial x ((constantFunctor X).obj M)).hom = 𝟙 _ := by
   refine NatTrans.ext (funext fun y ↦ ?_)
   rw [isoConstantOfIsTrivial_hom_app x _ (pathFromBase x y)]
-  exact constantFunctor_obj_map X M _
+  simp only [constantFunctor_obj_map, NatTrans.id_app, constantFunctor_obj_obj]
 
 /-- Transport from the basepoint in a constant local system is the identity. -/
 theorem isoConstantOfIsTrivial_constantFunctor_inv (M : ModuleCat.{w} R) :
     (isoConstantOfIsTrivial x ((constantFunctor X).obj M)).inv = 𝟙 _ := by
   refine NatTrans.ext (funext fun y ↦ ?_)
   rw [isoConstantOfIsTrivial_inv_app x _ (pathFromBase x y)]
-  exact constantFunctor_obj_map X M _
+  simp only [constantFunctor_obj_map, NatTrans.id_app, constantFunctor_obj_obj]
 
 /-- **The identification of a local system with trivial monodromy with a constant system is natural
 in the system**: a morphism `η : L ⟶ L'` corresponds to the constant morphism with value `η` at
@@ -423,6 +423,7 @@ theorem isoConstantOfIsTrivial_hom_naturality {L L' : LocalCoefficientSystem.{u,
   refine NatTrans.ext (funext fun y ↦ ?_)
   obtain ⟨q⟩ := FundamentalGroupoid.nonempty_hom (FundamentalGroupoid.mk x) y
   simp only [NatTrans.comp_app, isoConstantOfIsTrivial_inv_app x _ q, constantFunctor_map_app]
+  -- The constant system with fibre L.obj (FundamentalGroupoid.mk x) has that same fibre at y.
   exact η.naturality q
 
 section Pullback
