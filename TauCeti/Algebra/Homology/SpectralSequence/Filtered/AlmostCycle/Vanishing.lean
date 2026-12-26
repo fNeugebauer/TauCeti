@@ -75,6 +75,8 @@ total degrees: `E_r^{s,t} = 0` if `s + t < 0`. -/
 theorem isZero_spectralSequence_page_X_of_neg {r : ℤ} (hr : 1 ≤ r) {s t : ℤ} (h : s + t < 0) :
     IsZero ((𝓕.spectralSequence.page r).X (s, t)) := by
   apply isZero_decreasingFiltrationSpectralSequence_page_X _ 𝓕.antitone_extendSubobject hr
+  refine IsZero.of_epi ((cokernel.π (Subobject.ofLE (𝓕.extendSubobject (s + 1))
+    (𝓕.extendSubobject s) (𝓕.antitone_extendSubobject (by lia)))).f (s + t)) ?_
   exact (K.isZero_extend_X ComplexShape.embeddingUpNat (s + t)
     (fun j ↦ by simp; omega)).of_mono ((𝓕.extendSubobject s).arrow.f (s + t))
 
