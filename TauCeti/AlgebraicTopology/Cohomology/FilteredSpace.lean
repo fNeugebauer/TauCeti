@@ -1453,18 +1453,18 @@ lemma filteredSpaceCohomologySpectralSequenceCoefficientMap_naturality :
   apply (cancel_mono (CochainComplex.decreasingFiltrationSpectralSequencePageXIso _
     (antitone_singularCochainFiltration_sub_one R k M' hX) r (r + 1) hr rfl p q
     (2 * p + q + 1) (-p - 1) rfl rfl).hom).mp
-  rw [SpectralSequence.comp_hom, SpectralSequence.comp_hom, HomologicalComplex.comp_f,
-    HomologicalComplex.comp_f, Category.assoc, Category.assoc,
+  have component := congrArg (fun morphism ↦
+    ((Abelian.SpectralObject.spectralSequenceMap Abelian.SpectralObject.coreE₂Cohomological
+      morphism).hom (r + 1) (by lia : 2 ≤ r + 1)).f (2 * p + q + 1, -p - 1))
+    (filteredSpaceCohomologySpectralObjectCoefficientMap_naturality R k φ hX g hg hX')
+  simp only [Abelian.SpectralObject.spectralSequenceMap_comp, SpectralSequence.comp_hom,
+    HomologicalComplex.comp_f] at component
+  simp only [SpectralSequence.comp_hom, HomologicalComplex.comp_f, Category.assoc,
     filteredSpaceCohomologySpectralSequenceCoefficientMap_hom_f_comp_pageXIso_hom,
     filteredSpaceCohomologySpectralSequenceMap_hom_f_comp_pageXIso_hom_assoc,
     filteredSpaceCohomologySpectralSequenceMap_hom_f_comp_pageXIso_hom,
     filteredSpaceCohomologySpectralSequenceCoefficientMap_hom_f_comp_pageXIso_hom_assoc,
-    ← HomologicalComplex.comp_f, ← HomologicalComplex.comp_f,
-    ← SpectralSequence.comp_hom, ← SpectralSequence.comp_hom,
-    ← Abelian.SpectralObject.spectralSequenceMap_comp,
-    ← Abelian.SpectralObject.spectralSequenceMap_comp,
-    filteredSpaceCohomologySpectralObjectCoefficientMap_naturality]
-  lia
+    component]
 
 end Space
 
