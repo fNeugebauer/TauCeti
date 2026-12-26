@@ -184,13 +184,6 @@ lemma inr_relativeMayerVietorisFromBiprod (n : ℕ) :
 private abbrev smallSubcomplex : (toSSet.obj X).Subcomplex :=
   X.smallSingularSubcomplex ![U, V]
 
-/-- On singular simplicial sets of subspaces, the map of pairs induced by the identity of `X` is
-the map induced by the inclusion of subspaces. -/
-private lemma toSSetPair_map_ofSubsetMap_left {A B : Set X} (h : A ⊆ B) :
-    (TopPair.toSSetPair.map (TopPair.ofSubsetMap (𝟙 X) h)).left =
-      toSSet.map (ofHom (ContinuousMap.inclusion h)) :=
-  TopPair.toSSetPair_map_ofSubsetMap_left_restrict (𝟙 X) h
-
 /-- On the singular simplicial set of `X`, the map of pairs induced by the identity of `X` is the
 identity. -/
 private lemma toSSetPair_map_ofSubsetMap_right {A B : Set X} (h : A ⊆ B) :
@@ -211,7 +204,7 @@ private lemma isPushout_left :
       (toSmallSingularSubcomplexPair X ![U, V] (i := 0) (Matrix.cons_val_zero U ![V]).superset).left
       (toSmallSingularSubcomplexPair X ![U, V] (i := 1)
         ((Matrix.cons_val_one U ![V]).trans (Matrix.cons_val_zero V ![])).superset).left := by
-  rw [toSSetPair_map_ofSubsetMap_left, toSSetPair_map_ofSubsetMap_left]
+  rw [TopPair.toSSetPair_map_ofSubsetMap_left_id, TopPair.toSSetPair_map_ofSubsetMap_left_id]
   simp only [toSmallSingularSubcomplexPair_left]
   exact isPushout_toSSet_inter_smallSingularSubcomplex U V
 

@@ -11,7 +11,6 @@ public import TauCeti.AlgebraicTopology.SimplicialSet.Homology.MayerVietoris
 import Mathlib.AlgebraicTopology.SimplicialSet.SubcomplexEvaluation
 import TauCeti.Algebra.Homology.ShortComplex.Colimit
 import TauCeti.AlgebraicTopology.SimplicialSet.Subcomplex
-import TauCeti.CategoryTheory.Subfunctor.Image
 
 /-!
 # Excisive families of subcomplexes of a simplicial set
@@ -100,10 +99,7 @@ lemma quasiIso_chainComplexMap_preimage_ι_iff {X Y : SSet.{w}} (f : Y ⟶ X) [M
   refine Subcomplex.morphismProperty_iff_homOfLE_of_range_eq
     ((HomologicalComplex.quasiIso C _).inverseImage ((chainComplexFunctor C).obj R))
     (K.preimage f).ι f hK ?_ rfl
-  refine (Subfunctor.range_comp _ _).trans ?_
-  rw [Subfunctor.range_ι, Subcomplex.preimage_eq_subfunctor_preimage,
-    Subfunctor.image_preimage_eq_range_inf]
-  exact inf_eq_right.2 hK
+  exact Subcomplex.range_preimage_ι_comp_of_le_range f hK
 
 end Comparison
 
@@ -211,7 +207,7 @@ lemma quasiIso_chainComplexMap_homOfLE_iSup (hK : Monotone K) (hK' : Monotone K'
     (isColimitOfPreserves F (Preorder.colimitCoconeOfIsLUB hK'.functor isLUB_iSup).isColimit)
     (Functor.whiskerRight α F) (F.map (CategoryTheory.homOfLE (iSup_mono h))) fun j ↦ by
       simp only [Functor.mapCocone_ι_app, Functor.whiskerRight_app, ← F.map_comp]
-      rfl
+      exact congrArg F.map (Subsingleton.elim _ _)
 
 end Directed
 

@@ -6,6 +6,7 @@ Authors: The Tau Ceti contributors
 module
 
 import TauCeti.AlgebraicTopology.SimplicialSet.Restrict
+import TauCeti.CategoryTheory.Subfunctor.Image
 public import Mathlib.AlgebraicTopology.SimplicialSet.Nonempty
 public import Mathlib.CategoryTheory.MorphismProperty.Basic
 import Mathlib.AlgebraicTopology.SimplicialSet.SubcomplexEvaluation
@@ -238,17 +239,23 @@ lemma exists_ι_comp_eq_of_iSup_eq_top {A : ℕ →o X.Subcomplex} (hA : ⨆ n, 
   rw [Functor.mapCocone_ι_app, toSSetFunctor_map] at h
   exact (Category.assoc _ _ _).symm.trans ((hι =≫ hc.desc s).trans h)
 
+/-- Restricting to the preimage of a subcomplex in the range has precisely that range. -/
+lemma range_preimage_ι_comp_of_le_range {A B : SSet.{u}} (f : A ⟶ B)
+    {D : B.Subcomplex} (hD : D ≤ range f) : range ((D.preimage f).ι ≫ f) = D := by
+  refine (Subfunctor.range_comp _ _).trans ?_
+  rw [Subfunctor.range_ι, Subcomplex.preimage_eq_subfunctor_preimage,
+    Subfunctor.image_preimage_eq_range_inf]
+  exact inf_eq_right.2 hD
+
 /-- If a subcomplex lies in the range of a monomorphism, its preimage maps isomorphically
 onto it. The comparison with the ambient inclusion is `Subcomplex.fromPreimage_ι`. -/
 lemma isIso_fromPreimage_of_le_range {A B : SSet.{u}} (f : A ⟶ B) [Mono f]
     {D : B.Subcomplex} (hD : D ≤ range f) : IsIso (D.fromPreimage f) := by
-  have (n : SimplexCategoryᵒᵖ) : IsIso ((D.fromPreimage f).app n) := by
-    have hinj : Function.Injective (f.app n) :=
-      (CategoryTheory.mono_iff_injective (f.app n)).1 inferInstance
-    refine (isIso_iff_bijective _).2 ⟨fun x y hxy ↦ Subtype.ext ?_, fun y ↦ ?_⟩
-    · exact hinj (congrArg Subtype.val hxy)
-    · exact (D.mem_range_fromPreimage_app_iff f y).2
-        (hD n y.property)
-  exact NatIso.isIso_of_isIso_app _
+  have hr : range ((D.preimage f).ι ≫ f) = range D.ι :=
+    (range_preimage_ι_comp_of_le_range f hD).trans (Subfunctor.range_ι D).symm
+  have he : D.fromPreimage f = (isoOfRangeEq ((D.preimage f).ι ≫ f) D.ι hr).hom := by
+    rw [← cancel_mono D.ι, fromPreimage_ι, isoOfRangeEq_hom_comp]
+  rw [he]
+  infer_instance
 
 end SSet.Subcomplex

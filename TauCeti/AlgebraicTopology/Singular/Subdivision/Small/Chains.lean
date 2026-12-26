@@ -356,8 +356,8 @@ lemma toSmallSingularSubcomplex_comp_smallSingularSubcomplexToSubset {A : Set X}
       toSSet.map (ofHom (ContinuousMap.inclusion (h.trans (hW i)))) := by
   have : Mono (toSSet.map (ofHom (ContinuousMap.subtypeVal S))) := Functor.map_mono _ _
   rw [← cancel_mono (toSSet.map (ofHom (ContinuousMap.subtypeVal S))), Category.assoc,
-    smallSingularSubcomplexToSubset_comp, toSmallSingularSubcomplex_ι, ← Functor.map_comp]
-  rfl
+    smallSingularSubcomplexToSubset_comp, toSmallSingularSubcomplex_ι, ← Functor.map_comp,
+    ofHom_inclusion_comp_ofHom_subtypeVal]
 
 /-- Restriction to a larger subset commutes with the map induced by a reindexed family. -/
 @[reassoc]

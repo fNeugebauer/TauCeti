@@ -164,6 +164,16 @@ lemma toSSetPair_map_ofSubsetMap_left_restrict {X Y : TopCat.{w}}
   ext x
   exact Subtype.ext (TopPair.ofSubsetMap_snd_apply _ _ x)
 
+/-- On subspaces the identity of the ambient space induces the inclusion. -/
+lemma toSSetPair_map_ofSubsetMap_left_id {X : TopCat.{w}} {A B : Set X} (h : A ⊆ B) :
+    (toSSetPair.map (ofSubsetMap (𝟙 X) h)).left =
+      TopCat.toSSet.map (TopCat.ofHom (ContinuousMap.inclusion h)) := by
+  rw [toSSetPair_map_ofSubsetMap_left_restrict (𝟙 X) h]
+  apply congrArg TopCat.toSSet.map
+  ext x
+  -- Both maps retain the underlying point of X and change only the membership proof.
+  rfl
+
 section ofInclusionMapRestrict
 
 variable {X Y : TopCat.{w}} (f : X ⟶ Y) {A₁ C₁ : Set X} {A₂ C₂ : Set Y} (h₁ : C₁ ⊆ A₁)
