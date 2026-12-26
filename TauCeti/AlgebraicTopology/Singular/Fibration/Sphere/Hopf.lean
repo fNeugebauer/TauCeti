@@ -149,7 +149,7 @@ theorem isZero_hopfSerreSpectralSequence_page_three_X_of_le_neg_three (pq : ℤ 
     (hq : pq.1 + 2 * pq.2 ≤ -3) : IsZero (((hopfSerreSpectralSequence R).page 3).X pq) := by
   refine isZero_sphereTwoSerreSpectralSequence_page_X_of_fiber R
     hopfSphere2Hom_mem_serreFibrations ?_ 3 (by norm_num) pq ?_
-  · exact fun x _ q h ↦ isZero_singularHomology_hopfSphere2Hom_fiber R x (by lia) (by lia)
+  · exact fun q h ↦ isZero_singularHomology_hopfSphere2Hom_fiber R _ (by lia) (by lia)
   · obtain ⟨a, b⟩ := pq
     simp only [mem_insert_iff, mem_singleton_iff, Prod.mk.injEq, not_or, not_and]
     dsimp only at hq
@@ -181,7 +181,7 @@ theorem isZero_hopfSerreSpectralSequence_page_four_X (pq : ℤ × ℤ) (h₀ : p
         (ModuleCat.of R R) (finrank_real_euclideanSpace_complex 1) hm₀ hm₃)
   · exact isZero_sphereTwoSerreSpectralSequence_page_X_of_fiber R
       hopfSphere2Hom_mem_serreFibrations
-      (fun x _ q hq ↦ isZero_singularHomology_hopfSphere2Hom_fiber R x (by lia) (by lia))
+      (fun q hq ↦ isZero_singularHomology_hopfSphere2Hom_fiber R _ (by lia) (by lia))
       4 (by norm_num) pq h
 
 /-- **The corner `E^∞_{0,0}` of the Serre spectral sequence of the Hopf fibration** is

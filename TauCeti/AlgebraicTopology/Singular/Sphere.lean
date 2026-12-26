@@ -1262,16 +1262,6 @@ theorem isZero_singularHomology_circle_of_two_le {k : ℕ} (hk : 2 ≤ k) :
   exact Circle.homeomorphSphere.toHomotopyEquiv.isZero_singularHomology_of_sphere_of_ne R
     (n := 1) Complex.finrank_real_complex (by lia) (by lia)
 
-/-- The singular homology of the unit circle in degrees zero and one is isomorphic to the
-coefficient object. -/
-lemma nonempty_singularHomology_circle_iso {q : ℕ} (hq : q ≤ 1) :
-    Nonempty (((AlgebraicTopology.singularHomologyFunctor C q).obj R).obj
-      (TopCat.of Circle) ≅ R) := by
-  interval_cases q
-  · exact ⟨asIso ((TopCat.of Circle).singularHomology₀ε R)⟩
-  · exact ⟨Circle.homeomorphSphere.toHomotopyEquiv.singularHomologySphereIso R
-      Complex.finrank_real_complex le_rfl⟩
-
 end UnitCircle
 
 section BettiNumber

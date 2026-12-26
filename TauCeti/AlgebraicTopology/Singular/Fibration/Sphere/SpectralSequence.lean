@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.Singular.Fibration.Convergence
 public import TauCeti.AlgebraicTopology.Singular.Fibration.Sphere.Basic
 public import TauCeti.Algebra.Homology.SpectralSequence.Degeneration
+import TauCeti.AlgebraicTopology.Singular.Fibration.SerreLocalSystem
 
 /-!
 # The Serre spectral sequence of a fibration over a sphere
@@ -24,7 +25,7 @@ indexing `E^r_{k,q}`, with `E¹_{k,q} = Hq+k(p⁻¹(Xᵏ), p⁻¹(Xᵏ⁻¹); R)
   `E¹_{0,q} ≅ Hq(p⁻¹(x₀); R)` (`TauCeti.TopCat.sphereSerreSpectralSequenceFirstPageXIsoPole`) while,
   for a Serre fibration, `E¹_{n,q} ≅ Hq(p⁻¹(x₁); R)`
   (`TauCeti.TopCat.sphereSerreSpectralSequenceFirstPageXIsoTopCell`);
-* for a Serre fibration over `S²` whose fibres at the two cell centres have no homology in
+* for a Serre fibration over `S²` whose fibre at the pole has no homology in
   degrees `≥ 2`, every page is supported at the four positions `(0,0)`, `(0,1)`, `(2,0)`, `(2,1)`
   (`TauCeti.TopCat.isZero_sphereTwoSerreSpectralSequence_page_X_of_fiber`);
 * a differential `d^r` moves `r` columns to the left (`ComplexShape.snd_eq_of_up'_rel`), so before
@@ -454,15 +455,15 @@ section SphereTwo
 variable {Y : _root_.TopCat.{0}}
   {g : Y ⟶ _root_.TopCat.of (sphere (0 : EuclideanSpace ℝ (Fin 3)) 1)}
 
-/-- For a Serre fibration over `S²` whose fibres over the two cell centres have no homology
+/-- For a Serre fibration over `S²` whose fibre over the pole has no homology
 in degrees `≥ 2`, every page vanishes away from the classical positions `(0,0)`, `(0,1)`,
 `(2,0)`, `(2,1)`, which are `(1,-1)`, `(0,-1)`, `(-3,1)`, `(-4,1)` in Mathlib's indexing. -/
 theorem isZero_sphereTwoSerreSpectralSequence_page_X_of_fiber (K : Type) [Ring K]
     (hg : serreFibrations g)
-    (hzero : ∀ x ∈ ({spherePolePoint (rfl : Fintype.card (Fin 3) = 2 + 1),
-      sphereTopCellCenter (rfl : Fintype.card (Fin 3) = 2 + 1)} : Set _), ∀ q : ℕ, 2 ≤ q →
+    (hzero : ∀ q : ℕ, 2 ≤ q →
       IsZero (((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{0} K) q).obj
-        (ModuleCat.of K K)).obj (_root_.TopCat.of (g ⁻¹' {x} : Set Y))))
+        (ModuleCat.of K K)).obj (_root_.TopCat.of
+          (g ⁻¹' {spherePolePoint (rfl : Fintype.card (Fin 3) = 2 + 1)} : Set Y))))
     (r : ℤ) (hr : 2 ≤ r) (pq : ℤ × ℤ)
     (hpq : pq ∉ ({(1, -1), (0, -1), (-3, 1), (-4, 1)} : Set (ℤ × ℤ))) :
     IsZero (((sphereSerreSpectralSequence (n := 2) rfl g K).page r).X pq) := by
@@ -478,10 +479,17 @@ theorem isZero_sphereTwoSerreSpectralSequence_page_X_of_fiber (K : Type) [Ring K
   rcases (by lia : b = -1 ∨ b = 1) with rfl | rfl
   · refine IsZero.of_iso ?_ (sphereSerreSpectralSequenceFirstPageXIsoPole (n := 2) rfl g K
       (by lia) q (a, -1) rfl (by dsimp only; lia))
-    exact hzero _ (by simp) q (by lia)
+    exact hzero q (by lia)
   · refine IsZero.of_iso ?_ (sphereSerreSpectralSequenceFirstPageXIsoTopCell (n := 2) rfl K hg
       (by lia) q (a, 1) rfl (by dsimp only; lia))
-    exact hzero _ (by simp) q (by lia)
+    have : PathConnectedSpace (sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) :=
+      isPathConnected_iff_pathConnectedSpace.1 (isPathConnected_sphere (by
+        rw [← Module.finrank_eq_rank, finrank_euclideanSpace]; norm_num) 0 zero_le_one)
+    let γ := PathConnectedSpace.somePath
+      (sphereTopCellCenter (rfl : Fintype.card (Fin 3) = 2 + 1))
+      (spherePolePoint (rfl : Fintype.card (Fin 3) = 2 + 1))
+    exact IsZero.of_iso (hzero q (by lia))
+      (asIso (fiberHomologyTransport hg (ModuleCat.of K K) q γ))
 
 end SphereTwo
 

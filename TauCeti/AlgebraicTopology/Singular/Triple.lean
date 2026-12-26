@@ -148,20 +148,6 @@ lemma singularHomologyMap_innerToTotal_comp_totalToOuter [CategoryWithHomology C
   simp [← HomologicalComplex.homologyMap_comp,
     T.singularChainComplexMap_innerToTotal_comp_totalToOuter R]
 
-/-- The map `H₀(X, B) ⟶ H₀(X, A)` at the end of the homology sequence of a triple is an
-epimorphism. -/
-instance [CategoryWithHomology C] :
-    Epi (TopPair.singularHomologyMap (totalToOuter.app T) R 0) := by
-  have hπ : Epi (((outerPair.obj T).singularChainComplexπ R).f 0) :=
-    inferInstanceAs (Epi (((TopPair.toSSetPair.obj (outerPair.obj T)).chainComplexπ R).f 0))
-  -- The two quotient maps share an ambient chain complex through different pairs, so supply
-  -- the epimorphism explicitly rather than asking instance search to identify those forms.
-  have : Epi ((TopPair.singularChainComplexMap (totalToOuter.app T) R).f 0) :=
-    @epi_of_epi_fac _ _ _ _ _ _ _ _ hπ
-      ((HomologicalComplex.comp_f _ _ _).symm.trans
-        (congrArg (fun f ↦ f.f 0) (T.singularChainComplexπ_comp_totalToOuter R)))
-  exact HomologicalComplex.epi_homologyMap_of_epi_of_not_rel _ _ (by simp)
-
 /-- For a triple `(X, A, B)`, the map `Hₙ(X) ⟶ Hₙ(X, A)` factors through `Hₙ(X, B)`. -/
 @[reassoc (attr := simp)]
 lemma singularHomologyπ_comp_singularHomologyMap_totalToOuter [CategoryWithHomology C] (n : ℕ) :
@@ -176,9 +162,14 @@ lemma singularHomologyπ_comp_singularHomologyMap_totalToOuter [CategoryWithHomo
 lemma epi_singularHomologyMap_totalToOuter_of_epi [CategoryWithHomology C] (n : ℕ)
     (h : Epi ((outerPair.obj T).singularHomologyπ R n)) :
     Epi (TopPair.singularHomologyMap (totalToOuter.app T) R n) :=
-  -- As above, the epimorphism is supplied explicitly: instance search does not identify the two
+  -- The epimorphism is supplied explicitly: instance search does not identify the two
   -- forms of the ambient homology.
   @epi_of_epi_fac _ _ _ _ _ _ _ _ h (T.singularHomologyπ_comp_singularHomologyMap_totalToOuter R n)
+
+/-- The map on relative homology from the total pair to the outer pair is epi in degree zero. -/
+instance [CategoryWithHomology C] :
+    Epi (TopPair.singularHomologyMap (totalToOuter.app T) R 0) :=
+  T.epi_singularHomologyMap_totalToOuter_of_epi R 0 inferInstance
 
 /-- In each degree, the map `Cₙ(A, B) ⟶ Cₙ(X, B)` of relative singular chains of a triple
 `(X, A, B)` is a split monomorphism: a retraction of `Cₙ(A) ⟶ Cₙ(X)` is the identity on the chains

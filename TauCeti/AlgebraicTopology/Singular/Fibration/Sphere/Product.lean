@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Singular.Fibration.Sphere.SpectralSequence
 import TauCeti.AlgebraicTopology.Singular.Fibration.Sphere.Degeneration
+import TauCeti.AlgebraicTopology.Singular.Circle
 import TauCeti.AlgebraicTopology.Singular.Sphere
 public import TauCeti.Topology.Category.TopCat.Trivialization
 
@@ -179,18 +180,18 @@ theorem nonempty_sphere2ProdCircleSerreSpectralSequence_page_X_iso (r : ℤ) (hr
     (pq : ℤ × ℤ) (hpq : pq ∈ ({(1, -1), (0, -1), (-3, 1), (-4, 1)} : Set (ℤ × ℤ))) :
     Nonempty (((sphere2ProdCircleSerreSpectralSequence R).page r).X pq ≅ ModuleCat.of R R) := by
   let e := Circle.homeomorphSphere.symm.toHomotopyEquiv.singularHomologyIso (ModuleCat.of R R)
-  have h₀ := (nonempty_singularHomology_circle_iso (ModuleCat.of R R) zero_le_one).map (e 0 ≪≫ ·)
-  have h₁ := (nonempty_singularHomology_circle_iso (ModuleCat.of R R) le_rfl).map (e 1 ≪≫ ·)
+  let h₀ := e 0 ≪≫ asIso ((_root_.TopCat.of Circle).singularHomology₀ε (ModuleCat.of R R))
+  let h₁ := e 1 ≪≫ Circle.singularHomologyOneIso (ModuleCat.of R R)
   simp only [mem_insert_iff, mem_singleton_iff] at hpq
   rcases hpq with rfl | rfl | rfl | rfl
-  · exact h₀.map (sphereProdSerreSpectralSequencePageXIsoPole (n := 2) rfl _ R (by lia)
-      r hr 0 _ rfl rfl ≪≫ ·)
-  · exact h₁.map (sphereProdSerreSpectralSequencePageXIsoPole (n := 2) rfl _ R (by lia)
-      r hr 1 _ rfl rfl ≪≫ ·)
-  · exact h₀.map (sphereProdSerreSpectralSequencePageXIsoTopCell (n := 2) rfl _ R (by lia)
-      r hr 0 _ rfl rfl ≪≫ ·)
-  · exact h₁.map (sphereProdSerreSpectralSequencePageXIsoTopCell (n := 2) rfl _ R (by lia)
-      r hr 1 _ rfl rfl ≪≫ ·)
+  · exact ⟨sphereProdSerreSpectralSequencePageXIsoPole (n := 2) rfl _ R (by lia)
+      r hr 0 _ rfl rfl ≪≫ h₀⟩
+  · exact ⟨sphereProdSerreSpectralSequencePageXIsoPole (n := 2) rfl _ R (by lia)
+      r hr 1 _ rfl rfl ≪≫ h₁⟩
+  · exact ⟨sphereProdSerreSpectralSequencePageXIsoTopCell (n := 2) rfl _ R (by lia)
+      r hr 0 _ rfl rfl ≪≫ h₀⟩
+  · exact ⟨sphereProdSerreSpectralSequencePageXIsoTopCell (n := 2) rfl _ R (by lia)
+      r hr 1 _ rfl rfl ≪≫ h₁⟩
 
 /-- **The spectral sequence of `S² × S¹ ⟶ S²` has at most four nonzero entries on every page.** Away
 from the classical positions `(0, 0)`, `(0, 1)`, `(2, 0)` and `(2, 1)`, which are `(1, -1)`,
@@ -202,9 +203,11 @@ theorem isZero_sphere2ProdCircleSerreSpectralSequence_page_X (r : ℤ) (hr : 2 �
   refine isZero_sphereTwoSerreSpectralSequence_page_X_of_fiber R
     (g := fst (_root_.TopCat.of (sphere (0 : EuclideanSpace ℝ (Fin 3)) 1))
       (_root_.TopCat.of (sphere (0 : ℂ) 1))) mem_serreFibrations_fst
-    (fun x _ q hq ↦ ?_) r hr pq hpq
+    (fun q hq ↦ ?_) r hr pq hpq
   exact (fstFiberHomeomorph (B := _root_.TopCat.of (sphere (0 : EuclideanSpace ℝ (Fin 3)) 1))
-    (_root_.TopCat.of (sphere (0 : ℂ) 1)) x).toHomotopyEquiv.isZero_singularHomology_of_sphere_of_ne
+    (_root_.TopCat.of (sphere (0 : ℂ) 1))
+      (spherePolePoint (rfl : Fintype.card (Fin 3) = 2 + 1))).toHomotopyEquiv
+        |>.isZero_singularHomology_of_sphere_of_ne
       (ModuleCat.of R R) (n := 1) Complex.finrank_real_complex (by lia) (by lia)
 
 /-- **The differential `d² : E²_{2,0} ⟶ E²_{0,1}` vanishes for the product** `S² × S¹ ⟶ S²`, at the
