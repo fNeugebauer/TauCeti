@@ -8,6 +8,8 @@ module
 public import TauCeti.AlgebraicTopology.Singular.FilteredSpace.Basic
 public import TauCeti.AlgebraicTopology.Singular.DirectedUnion
 public import TauCeti.Algebra.Homology.SpectralSequence.Filtered.Exhaustive
+public import TauCeti.Algebra.Homology.SpectralSequence.Tower
+import TauCeti.Algebra.Homology.SpectralObject.PageHomology
 import TauCeti.Algebra.Homology.Embedding.ExtendSubobject
 
 /-!
@@ -151,6 +153,59 @@ def filteredSpaceSpectralSequencePageXIsoGradedOfExhaustive
     ((chainFiltration ((singularChainComplexFunctor _).obj M) X _).isZero_homology_of_eq_bot
       (singularChainFiltration_eq_bot M (Set.subset_empty_iff.1 (ha ▸ hX hra))) _)
     fun i hi ↦ isZero_homology_cokernel_singularChainFiltration M _ _ (hvanish i hi)
+
+open CategoryTheory.Abelian CategoryTheory.Abelian.SpectralObject ComposableArrows in
+private lemma stableStep_comp_toEInfty {V : Type*} [Category* V] [Abelian V]
+    (S : SpectralObject V EInt) (pq : ℤ × ℤ) (s : ℤ) (hs : 2 ≤ s)
+    (h : (S.spectralSequence coreE₂Cohomological).StabilisesAt pq s hs)
+    (r : ℤ) (hr : s ≤ r)
+    (hz : IsZero ((S.H (pq.1 + pq.2 + 1)).obj
+      (mk₁ (homOfLE (bot_le : (⊥ : EInt) ≤ ((pq.2 - r + 2 : ℤ) : EInt))))))
+    (hz' : IsZero ((S.H (pq.1 + pq.2 + 1)).obj
+      (mk₁ (homOfLE (bot_le : (⊥ : EInt) ≤ ((pq.2 - (r + 1) + 2 : ℤ) : EInt)))))) :
+    ((S.spectralSequence coreE₂Cohomological).pageXIsoOfStabilises pq s hs h (r + 1)
+      (by lia)).hom ≫ S.spectralSequencePageXToEInfty (r + 1) (by lia) pq _ rfl hz' =
+    ((S.spectralSequence coreE₂Cohomological).pageXIsoOfStabilises pq s hs h r hr).hom ≫
+      S.spectralSequencePageXToEInfty r (by lia) pq _ rfl hz := by
+  let E := S.spectralSequence coreE₂Cohomological
+  have step :
+      ((E.page r (hs.trans hr)).XIsoHomologyOfDEqZero pq
+        (h.dTo_eq_zero hr) (h.dFrom_eq_zero hr)).hom ≫
+        (E.iso r (r + 1) pq rfl (hs.trans hr)).hom =
+      S.spectralSequencePageXToPageX r (r + 1) (hs.trans hr) (by lia) pq _ rfl hz hz' := by
+    let e := (E.page r (hs.trans hr)).iCyclesIso pq _ rfl (h.dFrom_eq_zero hr)
+    apply (cancel_epi e.hom).1
+    rw [HomologicalComplex.XIsoHomologyOfDEqZero_hom, ← Category.assoc,
+      ← Category.assoc, Iso.hom_inv_id, Category.id_comp]
+    exact (S.iCycles_spectralSequencePageXToPageX r (r + 1) rfl (hs.trans hr)
+      pq _ rfl hz hz').symm
+  rw [E.pageXIsoOfStabilises_add_one pq s hs h r hr, Iso.trans_hom, Iso.trans_hom,
+    step, Category.assoc, spectralSequencePageXToPageX_spectralSequencePageXToEInfty]
+
+/-- For an exhaustive filtration, passing to the next stable page preserves the comparison
+with the graded piece once the convergence bounds hold. -/
+lemma filteredSpaceSpectralSequencePageXIsoGradedOfExhaustive_hom_add_one
+    (hK : ∀ K : Set Y, IsCompact K → ∃ q, K ⊆ X q) {a : ℤ} (ha : X a = ∅)
+    (pq : ℤ × ℤ) (s : ℤ) (hs : 2 ≤ s)
+    (h : (filteredSpaceSpectralSequence M hX).StabilisesAt pq s hs)
+    (r : ℤ) (hr : s ≤ r) (hra : pq.2 - r + 2 ≤ a)
+    (hv : ∀ i, pq.2 + r - 1 ≤ i → ∀ n : ℕ, pq.1 + pq.2 - 1 = -n →
+      IsZero ((TopPair.ofInclusion (hX (Int.le_add_one le_rfl) : X i ⊆ X (i + 1))).singularHomology
+        M n)) :
+    ((filteredSpaceSpectralSequence M hX).pageXIsoOfStabilises pq s hs h (r + 1) (by lia)).hom ≫
+        (filteredSpaceSpectralSequencePageXIsoGradedOfExhaustive M hX hK ha (r + 1)
+          (by lia) pq (by lia) (fun i hi ↦ hv i (by lia))).hom =
+      ((filteredSpaceSpectralSequence M hX).pageXIsoOfStabilises pq s hs h r hr).hom ≫
+        (filteredSpaceSpectralSequencePageXIsoGradedOfExhaustive M hX hK ha r
+          (by lia) pq hra hv).hom := by
+  rw [filteredSpaceSpectralSequencePageXIsoGradedOfExhaustive,
+    filteredSpaceSpectralSequencePageXIsoGradedOfExhaustive]
+  erw [
+    CochainComplex.filtrationSpectralSequencePageXIsoGradedOfExhaustive_hom,
+    CochainComplex.filtrationSpectralSequencePageXIsoGradedOfExhaustive_hom,
+    ← Category.assoc, ← Category.assoc]
+  exact congrArg (· ≫ _) (stableStep_comp_toEInfty (filteredSpaceSpectralObject M hX)
+    pq s hs h r hr _ _)
 
 /-- **Strong convergence for exhaustive filtrations of spaces is natural.** Let `g : Y ⟶ Y'` carry
 each stage `X q` of a filtration of `Y` into the stage `X' q` of a filtration of `Y'`, both

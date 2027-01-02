@@ -49,6 +49,20 @@ theorem iCycles_comp_τ₂_comp_d (ψ : K.sc' i j k ⟶ L.sc' i' j' k') :
   have h : ψ.τ₂ ≫ L.d j' k' = K.d j k ≫ ψ.τ₃ := ψ.comm₂₃
   rw [Category.assoc, h, K.iCycles_d_assoc, zero_comp]
 
+/-- An isomorphism of the short complexes of adjacent differentials induces an isomorphism
+on cycles, even when the complexes have different index types. -/
+theorem isIso_liftCycles_of_scIso (hi : c.prev j = i) (hk : c.next j = k)
+    (hi' : c'.prev j' = i') (hk' : c'.next j' = k') (e : K.sc' i j k ≅ L.sc' i' j' k') :
+    IsIso (L.liftCycles (K.iCycles j ≫ e.hom.τ₂) k' hk' (K.iCycles_comp_τ₂_comp_d L e.hom)) := by
+  have h : L.liftCycles (K.iCycles j ≫ e.hom.τ₂) k' hk' (K.iCycles_comp_τ₂_comp_d L e.hom) =
+      (K.cyclesIsoSc' i j k hi hk).hom ≫ ShortComplex.cyclesMap e.hom ≫
+        (L.cyclesIsoSc' i' j' k' hi' hk').inv := by
+    rw [← cancel_mono (L.iCycles j')]
+    simp only [Category.assoc, cyclesIsoSc'_inv_iCycles, ShortComplex.cyclesMap_i,
+      cyclesIsoSc'_hom_iCycles_assoc, liftCycles_i]
+  rw [h]
+  infer_instance
+
 /-- **A morphism of short complexes of differentials that is epi, iso and mono induces an
 isomorphism on homology.** Let `ψ` be a morphism from the short complex of the differentials of
 `K` into and out of degree `j` to that of `L` into and out of degree `j'`, with `ψ.τ₁` an

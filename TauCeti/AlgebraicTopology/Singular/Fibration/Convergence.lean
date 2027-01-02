@@ -201,7 +201,7 @@ lemma serreSpectralSequencePageXIsoGraded_eq (hpK : range p ⊆ K) (r : ℤ) (hr
 
 /-- At a position that stabilizes from page `s`, identify the graded piece with the
 term on page `s` by passing to a page satisfying both convergence bounds. -/
-def serreGradedIsoOfStabilises (hpK : range p ⊆ K) (s b m : ℤ) (hs : 2 ≤ s)
+def serreSpectralSequenceGradedIsoPageXOfStabilises (hpK : range p ⊆ K) (s b m : ℤ) (hs : 2 ≤ s)
     (hstab : (serreSpectralSequence K p R).StabilisesAt (m - b, b) s hs) :
     cokernel ((serreSpectralObject K p R).abutmentFiltrationMap b m) ≅
       ((serreSpectralSequence K p R).page s).X (m - b, b) :=
@@ -211,15 +211,49 @@ def serreGradedIsoOfStabilises (hpK : range p ⊆ K) (s b m : ℤ) (hs : 2 ≤ s
     ((serreSpectralSequence K p R).pageXIsoOfStabilises (m - b, b) s hs
       hstab (max s (max (b + 3) (2 - m - b))) (by lia)).symm
 
-lemma serreGradedIsoOfStabilises_hom (hpK : range p ⊆ K) (s b m : ℤ) (hs : 2 ≤ s)
-    (hstab : (serreSpectralSequence K p R).StabilisesAt (m - b, b) s hs) :
-    (serreGradedIsoOfStabilises hp R hpK s b m hs hstab).hom =
+private lemma stablePage_comp_graded
+    (hpK : range p ⊆ K) (s b m : ℤ) (hs : 2 ≤ s)
+    (hstab : (serreSpectralSequence K p R).StabilisesAt (m - b, b) s hs)
+    (r : ℤ) (hr : max s (max (b + 3) (2 - m - b)) ≤ r) :
+    ((serreSpectralSequence K p R).pageXIsoOfStabilises (m - b, b) s hs hstab
+          r (by lia)).hom ≫
+        (serreSpectralSequencePageXIsoGraded hp R hpK r
+          (by lia) (m - b, b) (by dsimp only; lia) (by dsimp only; lia)).hom =
+      ((serreSpectralSequence K p R).pageXIsoOfStabilises (m - b, b) s hs hstab
+          (max s (max (b + 3) (2 - m - b))) (by lia)).hom ≫
+        (serreSpectralSequencePageXIsoGraded hp R hpK
+          (max s (max (b + 3) (2 - m - b)))
+          (by lia) (m - b, b) (by dsimp only; lia) (by dsimp only; lia)).hom := by
+  induction r, hr using Int.leInduction with
+  | base => rfl
+  | succ t ht ih =>
+    refine Eq.trans ?_ ih
+    rw [serreSpectralSequencePageXIsoGraded_eq, serreSpectralSequencePageXIsoGraded_eq]
+    exact filteredSpaceSpectralSequencePageXIsoGradedOfExhaustive_hom_add_one
+      (ModuleCat.of R R) (monotone_preimageSkeleton p)
+      (fun _ hS ↦ exists_subset_preimageSkeleton_of_isCompact p.hom.continuous hpK hS)
+      (preimageSkeleton_eq_empty p (by lia : (-1 : ℤ) < 0)) (m - b, b) s hs hstab t (by lia)
+      (by dsimp only; lia) (fun i hi n hn ↦
+        isZero_singularHomology_preimageSkeleton_succ hp _ i n (by dsimp only at hi hn; lia))
+
+/-- Any page satisfying the convergence bounds gives the same graded comparison. -/
+lemma serreSpectralSequenceGradedIsoPageXOfStabilises_hom
+    (hpK : range p ⊆ K) (s b m : ℤ) (hs : 2 ≤ s)
+    (hstab : (serreSpectralSequence K p R).StabilisesAt (m - b, b) s hs)
+    (r : ℤ) (hr : s ≤ r) (hra : b + 3 ≤ r) (hrb : 2 - m - b ≤ r) :
+    (serreSpectralSequenceGradedIsoPageXOfStabilises hp R hpK s b m hs hstab).hom =
       eqToHom (by dsimp only; rw [sub_add_cancel]) ≫
-        (serreSpectralSequencePageXIsoGraded hp R hpK (max s (max (b + 3) (2 - m - b)))
+        (serreSpectralSequencePageXIsoGraded hp R hpK r
           (by lia) (m - b, b) (by dsimp only; lia) (by dsimp only; lia)).inv ≫
         ((serreSpectralSequence K p R).pageXIsoOfStabilises (m - b, b) s hs
-          hstab (max s (max (b + 3) (2 - m - b))) (by lia)).inv :=
-  (rfl)
+          hstab r (by lia)).inv := by
+  simp only [serreSpectralSequenceGradedIsoPageXOfStabilises, Iso.trans_hom, Iso.symm_hom,
+    eqToIso.hom]
+  congr 1
+  rw [← Iso.trans_inv, ← Iso.trans_inv]
+  congr 1
+  apply Iso.ext
+  exact (stablePage_comp_graded hp R hpK s b m hs hstab r (by lia)).symm
 
 end Absolute
 

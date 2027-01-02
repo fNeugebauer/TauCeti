@@ -14,15 +14,15 @@ public import TauCeti.AlgebraicTopology.Singular.Fibration.Product
 Let `B` and `F` be topological spaces, with no hypothesis on `B`. The Serre spectral sequence of the
 first projection `B × F ⟶ B` over an arbitrary base
 (`TopCat.Hom.arbitraryBaseSerreSpectralSequence`) is the one of its base change to the CW
-approximation `ΓB` of `B`. The base change is the product `ΓB × F`, so the results over a CW complex
+approximation `ΓB` of `B`. By the imported
+`TopCat.Hom.serreSpectralSequencePullbackFstIso`, the sequence is that of the product
+`ΓB × F`, so the results over a CW complex
 in `TauCeti.AlgebraicTopology.Singular.Fibration.Product` and
 `TauCeti.AlgebraicTopology.Singular.Fibration.Product.Collapse` carry over; the homology of `ΓB` is
 that of `B`.
 
 ## Main definitions
 
-* `TopCat.Hom.serreSpectralSequencePullbackFstIso`: the Serre spectral sequence of a base change
-  `B' ×_B (B × F) ⟶ B'` of a product is that of `B' × F ⟶ B'`.
 * `TopCat.arbitraryBaseSerreSpectralSequenceFstSecondPageXIsoTensor`:
   `E²_{k,q} ≅ H_k(B; R) ⊗ H_q(F; R)`, for a commutative ring `R` with `H_q(F; R)` flat.
 * `TopCat.cokernelArbitraryBaseSerreSpectralObjectFstAbutmentFiltrationMapIso`: under the
@@ -112,7 +112,7 @@ def cokernelArbitraryBaseSerreSpectralObjectFstAbutmentFiltrationMapIso (k q : �
     cokernel (((fst B F).arbitraryBaseSerreSpectralObject R).abutmentFiltrationMap b m) ≅
       ((singularHomologyFunctor (ModuleCat.{u} R) k).obj (ModuleCat.of R R)).obj B ⊗
         ((singularHomologyFunctor _ q).obj (ModuleCat.of R R)).obj F :=
-  serreGradedIsoOfStabilises
+  serreSpectralSequenceGradedIsoPageXOfStabilises
     (mem_serreFibrations_pullbackFst mem_serreFibrations_fst (sigmaCWApproximationMap B)) R
     (subset_univ _) 3 b m (by norm_num)
     ((arbitraryBaseSerreSpectralSequence_fst_degeneratesAt B F R).stabilisesAt _) ≪≫
@@ -126,7 +126,7 @@ lemma cokernelArbitraryBaseSerreSpectralObjectFstAbutmentFiltrationMapIso_hom (k
     [Module.Flat R (((singularHomologyFunctor (ModuleCat.{u} R) q).obj (ModuleCat.of R R)).obj F)]
     (b m : ℤ) (hb : b = k - 1) (hm : m = -(q + k : ℕ)) :
     (cokernelArbitraryBaseSerreSpectralObjectFstAbutmentFiltrationMapIso B F R k q b m hb hm).hom =
-      (serreGradedIsoOfStabilises
+      (serreSpectralSequenceGradedIsoPageXOfStabilises
         (mem_serreFibrations_pullbackFst mem_serreFibrations_fst (sigmaCWApproximationMap B)) R
         (subset_univ _) 3 b m (by norm_num)
         ((arbitraryBaseSerreSpectralSequence_fst_degeneratesAt B F R).stabilisesAt _)).hom ≫

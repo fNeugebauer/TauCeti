@@ -14,7 +14,15 @@ public import TauCeti.AlgebraicTopology.Singular.Kunneth.Relative
 
 For flat coefficients on the base, the relative cross product identifies the homology of
 consecutive skeleta tensored with the homology of the fibre with the relative homology of
-their products with that fibre.
+their products with that fibre. The lemmas `TopCat.singularHomologyδ_preimageSkeleton_fst` and
+`TopCat.singularHomologyδ_preimageSkeleton_fst_comp_inv` compare the connecting maps of skeletal
+triples via these cross products.
+
+For the Serre spectral sequence of a product, `TopCat.singularHomologyCrossPreimageSkeletonPair`
+constructs the first-page cross product. It is an isomorphism
+(`TopCat.isIso_singularHomologyCrossPreimageSkeletonPair`) and agrees on absolute classes with the
+ordinary cross product
+(`TopCat.whiskerRight_singularHomologyπ_comp_singularHomologyCrossPreimageSkeletonPair`).
 -/
 
 public section
@@ -33,6 +41,13 @@ namespace TopCat
 variable {B : _root_.TopCat.{u}} [T2Space B] (F : _root_.TopCat.{u})
   {C D : Set B} [RelCWComplex C D]
 
+/-- Membership in a skeletal preimage, with the base filtered by its identity morphism. -/
+lemma mem_preimageSkeleton_iff_mem_preimageSkeleton_one {E : _root_.TopCat.{u}} (g : E ⟶ B)
+    (q : ℤ) (x : E) :
+    x ∈ preimageSkeleton C g q ↔ g x ∈ preimageSkeleton C (𝟙 B) q := by
+  rw [TopCat.coe_id]
+  exact mem_preimageSkeleton_iff_mem_preimageSkeleton_id g q x
+
 section CommRing
 
 variable {k : Type u} [CommRing k] (S : ModuleCat.{u} k)
@@ -50,6 +65,8 @@ theorem isIso_singularHomologyCrossRelOfInclusion_skeletonPair
   have hf : Module.Flat k (cellularChainGroup C M m : ModuleCat.{u} k) :=
     Module.Flat.of_linearEquiv (cellularChainGroupIso C M m ≪≫
       ModuleCat.coprodIsoDirectSum _).toLinearEquiv
+  -- Preimages under 𝟙 B reduce to the skeleta themselves. This identifies the pair with
+  -- skeletonPair C m in both hf and the vanishing theorem without rewriting dependent maps.
   exact isIso_singularHomologyCrossRelOfInclusion_of_isZero F M S _ _ _ _ m q n hn
     (ha := hf) fun p hp ↦ isZero_singularHomology_skeletonPair_of_ne C M hp
 
@@ -61,8 +78,8 @@ theorem isIso_singularHomologyCrossRelOfInclusion_preimageSkeleton
     IsIso (singularHomologyCrossRelOfInclusion M S
       (monotone_preimageSkeleton (C := C) (𝟙 B) (by lia : a ≤ b))
       (monotone_preimageSkeleton (C := C) (fst B F) (by lia : a ≤ b))
-      (mem_preimageSkeleton_iff_mem_preimageSkeleton_id (fst B F) a)
-      (mem_preimageSkeleton_iff_mem_preimageSkeleton_id (fst B F) b) m q n hn) := by
+      (mem_preimageSkeleton_iff_mem_preimageSkeleton_one (fst B F) a)
+      (mem_preimageSkeleton_iff_mem_preimageSkeleton_one (fst B F) b) m q n hn) := by
   subst hb
   have ha : a = m - 1 := by lia
   have transport {s t : Set B} {s' t' : Set ↑(B ⊗ F)}
@@ -79,6 +96,50 @@ theorem isIso_singularHomologyCrossRelOfInclusion_preimageSkeleton
     (preimageSkeleton_add_one_eq_preimage_skeletonLT (𝟙 B) m a ha)
     (preimageSkeleton_eq_preimage_skeletonLT (fst B F) m a ha)
     (preimageSkeleton_add_one_eq_preimage_skeletonLT (fst B F) m a ha) _ _ _ _
+
+/-- The connecting map of a skeletal triple of the product is the connecting map of the
+base tensored with fibre homology, transported through the cross products. Only the upper
+pair needs to consist of consecutive stages. -/
+lemma singularHomologyδ_preimageSkeleton_fst (a q : ℤ) (h : a ≤ q) (m b : ℕ) (hq : q = m) :
+    (TopTriple.ofInclusions
+      (monotone_preimageSkeleton (C := C) (fst B F) h)
+      (monotone_preimageSkeleton (C := C) (fst B F) (show q ≤ q + 1 by lia))).singularHomologyδ
+        (ModuleCat.of k k ⊗ S) (m + b + 1) (m + b) =
+    (@asIso _ _ _ _ _ (isIso_singularHomologyCrossRelOfInclusion_preimageSkeleton (C := C) F S
+      (ModuleCat.of k k) q (q + 1) rfl (m + 1) b (m + b + 1) (by lia) (by lia))).inv ≫
+    ((TopTriple.ofInclusions
+      (monotone_preimageSkeleton (C := C) (𝟙 B) h)
+      (monotone_preimageSkeleton (C := C) (𝟙 B) (show q ≤ q + 1 by lia))).singularHomologyδ
+        (ModuleCat.of k k) (m + 1) m ▷ ((singularHomologyFunctor _ b).obj S).obj F) ≫
+    singularHomologyCrossRelOfInclusion (ModuleCat.of k k) S
+      (monotone_preimageSkeleton (C := C) (𝟙 B) h)
+      (monotone_preimageSkeleton (C := C) (fst B F) h)
+      (mem_preimageSkeleton_iff_mem_preimageSkeleton_one (fst B F) a)
+      (mem_preimageSkeleton_iff_mem_preimageSkeleton_one (fst B F) q) m b (m + b) rfl := by
+  refine (Iso.eq_inv_comp _).2 ?_
+  exact (whiskerRight_singularHomologyδ_comp_singularHomologyCrossRelOfInclusion
+    (ModuleCat.of k k) S _ _ _ _
+    (mem_preimageSkeleton_iff_mem_preimageSkeleton_one (fst B F) a)
+    (mem_preimageSkeleton_iff_mem_preimageSkeleton_one (fst B F) q)
+    (mem_preimageSkeleton_iff_mem_preimageSkeleton_one (fst B F) (q + 1)) m b (m + b) rfl).symm
+
+/-- With consecutive stages on both sides, the inverse cross products intertwine the
+skeletal connecting maps. -/
+lemma singularHomologyδ_preimageSkeleton_fst_comp_inv (q : ℤ) (m b : ℕ) (hq : q = m) :
+    (TopTriple.ofInclusions
+      (monotone_preimageSkeleton (C := C) (fst B F) (show q - 1 ≤ q by lia))
+      (monotone_preimageSkeleton (C := C) (fst B F) (show q ≤ q + 1 by lia))).singularHomologyδ
+        (ModuleCat.of k k ⊗ S) (m + b + 1) (m + b) ≫
+    (@asIso _ _ _ _ _ (isIso_singularHomologyCrossRelOfInclusion_preimageSkeleton (C := C) F S
+      (ModuleCat.of k k) (q - 1) q (by lia) m b (m + b) hq rfl)).inv =
+    (@asIso _ _ _ _ _ (isIso_singularHomologyCrossRelOfInclusion_preimageSkeleton (C := C) F S
+      (ModuleCat.of k k) q (q + 1) rfl (m + 1) b (m + b + 1) (by lia) (by lia))).inv ≫
+    ((TopTriple.ofInclusions
+      (monotone_preimageSkeleton (C := C) (𝟙 B) (show q - 1 ≤ q by lia))
+      (monotone_preimageSkeleton (C := C) (𝟙 B) (show q ≤ q + 1 by lia))).singularHomologyδ
+        (ModuleCat.of k k) (m + 1) m ▷ ((singularHomologyFunctor _ b).obj S).obj F) := by
+  exact (Iso.comp_inv_eq _).2 ((singularHomologyδ_preimageSkeleton_fst (C := C) F S
+    (q - 1) q (by lia) m b hq).trans (Category.assoc _ _ _).symm)
 
 end CommRing
 

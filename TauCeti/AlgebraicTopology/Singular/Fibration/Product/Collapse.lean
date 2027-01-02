@@ -80,50 +80,6 @@ section CommRing
 
 variable {k : Type u} [CommRing k] (S : ModuleCat.{u} k)
 
-/-- The connecting map of a skeletal triple of the product is the connecting map of the
-base tensored with fibre homology, transported through the cross products. Only the upper
-pair needs to consist of consecutive stages. -/
-lemma singularHomologyδ_preimageSkeleton_fst (a q : ℤ) (h : a ≤ q) (m b : ℕ) (hq : q = m) :
-    (TopTriple.ofInclusions
-      (monotone_preimageSkeleton (C := C) (fst B F) h)
-      (monotone_preimageSkeleton (C := C) (fst B F) (show q ≤ q + 1 by lia))).singularHomologyδ
-        (ModuleCat.of k k ⊗ S) (m + b + 1) (m + b) =
-    (@asIso _ _ _ _ _ (isIso_singularHomologyCrossRelOfInclusion_preimageSkeleton (C := C) F S
-      (ModuleCat.of k k) q (q + 1) rfl (m + 1) b (m + b + 1) (by lia) (by lia))).inv ≫
-    ((TopTriple.ofInclusions
-      (monotone_preimageSkeleton (C := C) (𝟙 B) h)
-      (monotone_preimageSkeleton (C := C) (𝟙 B) (show q ≤ q + 1 by lia))).singularHomologyδ
-        (ModuleCat.of k k) (m + 1) m ▷ ((singularHomologyFunctor _ b).obj S).obj F) ≫
-    singularHomologyCrossRelOfInclusion (ModuleCat.of k k) S
-      (monotone_preimageSkeleton (C := C) (𝟙 B) h)
-      (monotone_preimageSkeleton (C := C) (fst B F) h)
-      (mem_preimageSkeleton_iff_mem_preimageSkeleton_id (fst B F) a)
-      (mem_preimageSkeleton_iff_mem_preimageSkeleton_id (fst B F) q) m b (m + b) rfl := by
-  refine (Iso.eq_inv_comp _).2 ?_
-  exact (whiskerRight_singularHomologyδ_comp_singularHomologyCrossRelOfInclusion
-    (ModuleCat.of k k) S _ _ _ _
-    (mem_preimageSkeleton_iff_mem_preimageSkeleton_id (fst B F) a)
-    (mem_preimageSkeleton_iff_mem_preimageSkeleton_id (fst B F) q)
-    (mem_preimageSkeleton_iff_mem_preimageSkeleton_id (fst B F) (q + 1)) m b (m + b) rfl).symm
-
-/-- With consecutive stages on both sides, the inverse cross products intertwine the
-skeletal connecting maps. -/
-lemma singularHomologyδ_preimageSkeleton_fst_comp_inv (q : ℤ) (m b : ℕ) (hq : q = m) :
-    (TopTriple.ofInclusions
-      (monotone_preimageSkeleton (C := C) (fst B F) (show q - 1 ≤ q by lia))
-      (monotone_preimageSkeleton (C := C) (fst B F) (show q ≤ q + 1 by lia))).singularHomologyδ
-        (ModuleCat.of k k ⊗ S) (m + b + 1) (m + b) ≫
-    (@asIso _ _ _ _ _ (isIso_singularHomologyCrossRelOfInclusion_preimageSkeleton (C := C) F S
-      (ModuleCat.of k k) (q - 1) q (by lia) m b (m + b) hq rfl)).inv =
-    (@asIso _ _ _ _ _ (isIso_singularHomologyCrossRelOfInclusion_preimageSkeleton (C := C) F S
-      (ModuleCat.of k k) q (q + 1) rfl (m + 1) b (m + b + 1) (by lia) (by lia))).inv ≫
-    ((TopTriple.ofInclusions
-      (monotone_preimageSkeleton (C := C) (𝟙 B) (show q - 1 ≤ q by lia))
-      (monotone_preimageSkeleton (C := C) (𝟙 B) (show q ≤ q + 1 by lia))).singularHomologyδ
-        (ModuleCat.of k k) (m + 1) m ▷ ((singularHomologyFunctor _ b).obj S).obj F) := by
-  exact (Iso.comp_inv_eq _).2 ((singularHomologyδ_preimageSkeleton_fst (C := C) F S
-    (q - 1) q (by lia) m b hq).trans (Category.assoc _ _ _).symm)
-
 section PrincipalIdealRing
 
 variable [NoZeroDivisors k] [IsPrincipalIdealRing k]
